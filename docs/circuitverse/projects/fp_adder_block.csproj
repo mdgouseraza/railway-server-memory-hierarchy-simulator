@@ -1,0 +1,894 @@
+{
+ "name": "COA-PBL FP Adder (block-level)",
+ "timePeriod": 500,
+ "clockEnabled": true,
+ "projectId": "8vcScy7O0hplraapf5El",
+ "focussedCircuit": 18422799311,
+ "scopes": [
+  {
+   "layout": {
+    "width": 100,
+    "height": 50,
+    "title_x": 50,
+    "title_y": 13,
+    "titleEnabled": true
+   },
+   "allNodes": [
+    {
+     "x": 10,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      30
+     ]
+    },
+    {
+     "x": 80,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 8,
+     "label": "",
+     "connections": [
+      15
+     ]
+    },
+    {
+     "x": 80,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 8,
+     "label": "",
+     "connections": [
+      24
+     ]
+    },
+    {
+     "x": 10,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      31
+     ]
+    },
+    {
+     "x": 80,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 8,
+     "label": "",
+     "connections": [
+      8
+     ]
+    },
+    {
+     "x": 80,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 8,
+     "label": "",
+     "connections": [
+      25
+     ]
+    },
+    {
+     "x": -10,
+     "y": 0,
+     "type": 0,
+     "bitWidth": 8,
+     "label": "",
+     "connections": [
+      8
+     ]
+    },
+    {
+     "x": 20,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 8,
+     "label": "",
+     "connections": [
+      16
+     ]
+    },
+    {
+     "x": 280,
+     "y": 430,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      4,
+      6
+     ]
+    },
+    {
+     "x": 10,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      17
+     ]
+    },
+    {
+     "x": -20,
+     "y": -10,
+     "type": 0,
+     "bitWidth": 8,
+     "label": "",
+     "connections": [
+      15
+     ]
+    },
+    {
+     "x": -20,
+     "y": 0,
+     "type": 0,
+     "bitWidth": 8,
+     "label": "",
+     "connections": [
+      16
+     ]
+    },
+    {
+     "x": -20,
+     "y": 10,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      17
+     ]
+    },
+    {
+     "x": 20,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 8,
+     "label": "",
+     "connections": [
+      36
+     ]
+    },
+    {
+     "x": 20,
+     "y": 10,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": []
+    },
+    {
+     "x": 460,
+     "y": 420,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      1,
+      10
+     ]
+    },
+    {
+     "x": 460,
+     "y": 430,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      7,
+      11
+     ]
+    },
+    {
+     "x": 460,
+     "y": 440,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      9,
+      12
+     ]
+    },
+    {
+     "x": 10,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      26
+     ]
+    },
+    {
+     "x": -20,
+     "y": -10,
+     "type": 0,
+     "bitWidth": 8,
+     "label": "",
+     "connections": [
+      24
+     ]
+    },
+    {
+     "x": -20,
+     "y": 0,
+     "type": 0,
+     "bitWidth": 8,
+     "label": "",
+     "connections": [
+      25
+     ]
+    },
+    {
+     "x": -20,
+     "y": 10,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      26
+     ]
+    },
+    {
+     "x": 20,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 8,
+     "label": "",
+     "connections": [
+      37
+     ]
+    },
+    {
+     "x": 20,
+     "y": 10,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      39
+     ]
+    },
+    {
+     "x": 720,
+     "y": 420,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      2,
+      19
+     ]
+    },
+    {
+     "x": 720,
+     "y": 430,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      5,
+      20
+     ]
+    },
+    {
+     "x": 720,
+     "y": 440,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      18,
+      21
+     ]
+    },
+    {
+     "x": -20,
+     "y": -5,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      30
+     ]
+    },
+    {
+     "x": -20,
+     "y": 5,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      31
+     ]
+    },
+    {
+     "x": 20,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      38
+     ]
+    },
+    {
+     "x": 730,
+     "y": 310.0,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      0,
+      27
+     ]
+    },
+    {
+     "x": 730,
+     "y": 330.0,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      3,
+      28
+     ]
+    },
+    {
+     "x": 80,
+     "y": 0,
+     "type": 0,
+     "bitWidth": 8,
+     "label": "",
+     "connections": [
+      36
+     ]
+    },
+    {
+     "x": 80,
+     "y": 0,
+     "type": 0,
+     "bitWidth": 8,
+     "label": "",
+     "connections": [
+      37
+     ]
+    },
+    {
+     "x": 10,
+     "y": 0,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      38
+     ]
+    },
+    {
+     "x": 10,
+     "y": 0,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      39
+     ]
+    },
+    {
+     "x": 950,
+     "y": 450,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      13,
+      32
+     ]
+    },
+    {
+     "x": 950,
+     "y": 450,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      22,
+      33
+     ]
+    },
+    {
+     "x": 950,
+     "y": 450,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      29,
+      34
+     ]
+    },
+    {
+     "x": 950,
+     "y": 450,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      23,
+      35
+     ]
+    }
+   ],
+   "id": 18422799311,
+   "name": "FP Adder (educational)",
+   "nodes": [
+    8,
+    15,
+    16,
+    17,
+    24,
+    25,
+    26,
+    30,
+    31,
+    36,
+    37,
+    38,
+    39
+   ],
+   "Text": [
+    {
+     "x": 40,
+     "y": -60,
+     "objectType": "Text",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "FP ADDER -- educational 8-bit exp / 8-bit frac model (NOT full IEEE-754)",
+       14
+      ],
+      "nodes": {}
+     }
+    },
+    {
+     "x": 300,
+     "y": 60,
+     "objectType": "Text",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "STAGE 1: compare exponents",
+       13
+      ],
+      "nodes": {}
+     }
+    },
+    {
+     "x": 560,
+     "y": 60,
+     "objectType": "Text",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "STAGE 2: align significands (barrel shifter -- conceptual)",
+       13
+      ],
+      "nodes": {}
+     }
+    },
+    {
+     "x": 880,
+     "y": 60,
+     "objectType": "Text",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "STAGE 3-5: add / normalize / round (conceptual)",
+       13
+      ],
+      "nodes": {}
+     }
+    },
+    {
+     "x": 300,
+     "y": 660,
+     "objectType": "Text",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "Stages 2/4/5 (alignment shifter, normalization, round-to-nearest-even) are CONCEPTUAL only. Real binary32 arithmetic is in coa_sim/fee.py.",
+       12
+      ],
+      "nodes": {}
+     }
+    }
+   ],
+   "Input": [
+    {
+     "x": 60,
+     "y": 60,
+     "objectType": "Input",
+     "label": "A_SIGN",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       1,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "jhe6fdUtMvREx1TNeAdy"
+       }
+      ],
+      "nodes": {
+       "output1": 0
+      }
+     }
+    },
+    {
+     "x": 60,
+     "y": 140,
+     "objectType": "Input",
+     "label": "A_EXP[7:0]",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       8,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "LMG5Fxem8oEPCFp2hNBZ"
+       }
+      ],
+      "nodes": {
+       "output1": 1
+      }
+     }
+    },
+    {
+     "x": 60,
+     "y": 240,
+     "objectType": "Input",
+     "label": "A_FRAC[7:0]",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       8,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "Jq6dJtm0RI7rjyWdP3Bi"
+       }
+      ],
+      "nodes": {
+       "output1": 2
+      }
+     }
+    },
+    {
+     "x": 60,
+     "y": 380,
+     "objectType": "Input",
+     "label": "B_SIGN",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       1,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "uVb0mxL0hSxrXgVyJKRw"
+       }
+      ],
+      "nodes": {
+       "output1": 3
+      }
+     }
+    },
+    {
+     "x": 60,
+     "y": 460,
+     "objectType": "Input",
+     "label": "B_EXP[7:0]",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       8,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "LBGD3xSt8nv38rDukpdT"
+       }
+      ],
+      "nodes": {
+       "output1": 4
+      }
+     }
+    },
+    {
+     "x": 60,
+     "y": 560,
+     "objectType": "Input",
+     "label": "B_FRAC[7:0]",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       8,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "aXSCbuLZWVeUHxeR5SyN"
+       }
+      ],
+      "nodes": {
+       "output1": 5
+      }
+     }
+    }
+   ],
+   "NotGate": [
+    {
+     "x": 320,
+     "y": 430,
+     "objectType": "NotGate",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 100,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       8
+      ],
+      "nodes": {
+       "inp1": 6,
+       "output1": 7
+      }
+     }
+    }
+   ],
+   "ConstantVal": [
+    {
+     "x": 260,
+     "y": 500,
+     "objectType": "ConstantVal",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       1,
+       "1"
+      ],
+      "nodes": {
+       "output1": 9
+      }
+     }
+    },
+    {
+     "x": 600,
+     "y": 500,
+     "objectType": "ConstantVal",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       1,
+       "0"
+      ],
+      "nodes": {
+       "output1": 18
+      }
+     }
+    }
+   ],
+   "Adder": [
+    {
+     "x": 500,
+     "y": 430,
+     "objectType": "Adder",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 100,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       8
+      ],
+      "nodes": {
+       "inpA": 10,
+       "inpB": 11,
+       "carryIn": 12,
+       "sum": 13,
+       "carryOut": 14
+      }
+     }
+    },
+    {
+     "x": 760,
+     "y": 430,
+     "objectType": "Adder",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 100,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       8
+      ],
+      "nodes": {
+       "inpA": 19,
+       "inpB": 20,
+       "carryIn": 21,
+       "sum": 22,
+       "carryOut": 23
+      }
+     }
+    }
+   ],
+   "XorGate": [
+    {
+     "x": 760,
+     "y": 330,
+     "objectType": "XorGate",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 100,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       2,
+       1
+      ],
+      "nodes": {
+       "inp0": 27,
+       "inp1": 28,
+       "output1": 29
+      }
+     }
+    }
+   ],
+   "Output": [
+    {
+     "x": 1020,
+     "y": 380,
+     "objectType": "Output",
+     "label": "EXP_DIFF",
+     "direction": "LEFT",
+     "labelDirection": "LEFT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "LEFT",
+       8,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "2DRtvbwChaUwIaxQUlhL"
+       }
+      ],
+      "nodes": {
+       "inp1": 32
+      }
+     }
+    },
+    {
+     "x": 1020,
+     "y": 450,
+     "objectType": "Output",
+     "label": "FRAC_SUM",
+     "direction": "LEFT",
+     "labelDirection": "LEFT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "LEFT",
+       8,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "TiKP0LY9QtXG1aSs7njM"
+       }
+      ],
+      "nodes": {
+       "inp1": 33
+      }
+     }
+    },
+    {
+     "x": 1020,
+     "y": 520,
+     "objectType": "Output",
+     "label": "SIGN",
+     "direction": "LEFT",
+     "labelDirection": "LEFT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "LEFT",
+       1,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "8kLrDfI0Pd7YZ9xrnmCm"
+       }
+      ],
+      "nodes": {
+       "inp1": 34
+      }
+     }
+    },
+    {
+     "x": 1020,
+     "y": 590,
+     "objectType": "Output",
+     "label": "CARRY",
+     "direction": "LEFT",
+     "labelDirection": "LEFT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "LEFT",
+       1,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "ZyAJADoUvtGhEwD5KYcV"
+       }
+      ],
+      "nodes": {
+       "inp1": 35
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

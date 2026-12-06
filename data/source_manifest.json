@@ -1,0 +1,67 @@
+{
+  "dataset_name": "Indian Railways Train Time Table (OGD) + synthetic booking events",
+  "publisher": "Ministry of Railways, Government of India (via OGD platform / GitHub mirror)",
+  "source_url": "https://data.gov.in/catalog/indian-railways-train-time-table",
+  "mirror_url": "https://github.com/arunasank/indian-railways",
+  "resource_used": "data/trains.json (train-wise stops, times, distances, source/destination)",
+  "retrieved_at_utc": "2026-12-06T20:19:15.598145+00:00",
+  "licence": "GODL-India for underlying OGD data; GitHub mirror repository carries no explicit licence file",
+  "terms_statement": "Public government open data; used as reference catalogue only. No live service was accessed.",
+  "raw_snapshot": {
+    "path": "/Users/gouseraza/Desktop/sem-3 stuff/PBL/coa/data/raw/indian_railways_trains_raw.json",
+    "sha256": "249a7fee1cc511a79e4016385004ef06d05be7fd99838a96fe77ab6302e44d98"
+  },
+  "processed": {
+    "path": "/Users/gouseraza/Desktop/sem-3 stuff/PBL/coa/data/processed/trains_normalized.json",
+    "unique_trains": 2810,
+    "unique_stations": 4344,
+    "raw_rows": 69006,
+    "malformed_rows_skipped": 0
+  },
+  "schema_version": "booking_event/v1",
+  "generated_fields": "All booking events are synthetic (record_origin=synthetic_event); PNRs are SIMPNR* opaque IDs; no passenger data.",
+  "limitations": [
+    "Timetable snapshot is from ~2016; schedules may be stale.",
+    "Mirror repo has no licence file; attribution required.",
+    "Trains/stations are reference data only -- events are synthetic and NOT actual bookings or IRCTC transactions.",
+    "Some raw rows have malformed fields; skipped rows are counted in stats.malformed_rows_skipped."
+  ],
+  "workloads": {
+    "normal": {
+      "events": 20000,
+      "seed": 42,
+      "params": {
+        "mean_interarrival_ms": 100.0,
+        "burst_prob": 0.05,
+        "burst_size": [
+          1,
+          3
+        ],
+        "zipf_s": 0.9,
+        "hot_frac": 0.4,
+        "write_mix": {
+          "BOOKING_WRITE": 0.1,
+          "PERSISTENCE_WRITE": 0.05
+        }
+      }
+    },
+    "peak": {
+      "events": 20000,
+      "seed": 42,
+      "params": {
+        "mean_interarrival_ms": 8.0,
+        "burst_prob": 0.3,
+        "burst_size": [
+          3,
+          10
+        ],
+        "zipf_s": 1.3,
+        "hot_frac": 0.6,
+        "write_mix": {
+          "BOOKING_WRITE": 0.18,
+          "PERSISTENCE_WRITE": 0.08
+        }
+      }
+    }
+  }
+}

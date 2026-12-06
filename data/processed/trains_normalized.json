@@ -1,0 +1,43 @@
+{
+ "trains": [
+  {
+   "train_number": "00001",
+   "train_name": "T ONE",
+   "source_station_code": "A",
+   "source_station_name": "Alpha",
+   "destination_station_code": "B",
+   "destination_station_name": "Beta",
+   "stops": [
+    {
+     "islno": 1,
+     "station_code": "A",
+     "station_name": "Alpha",
+     "arrival_time": "00:00:00",
+     "departure_time": "00:10:00",
+     "distance_km": 0
+    },
+    {
+     "islno": 2,
+     "station_code": "B",
+     "station_name": "Beta",
+     "arrival_time": "02:00:00",
+     "departure_time": "02:05:00",
+     "distance_km": 100
+    }
+   ],
+   "record_origin": "ogd_timetable_via_github_mirror_arunasank"
+  }
+ ],
+ "stations": {
+  "A": "Alpha",
+  "B": "Beta"
+ },
+ "stats": {
+  "raw_rows": 2,
+  "unique_trains": 1,
+  "unique_stations": 2,
+  "malformed_rows_skipped": 0,
+  "source": "OGD Indian Railways Train Time Table via github.com/arunasank/indian-railways (2016 snapshot)",
+  "licence": "GODL-India (underlying OGD data); mirror repo has no explicit licence file"
+ }
+}

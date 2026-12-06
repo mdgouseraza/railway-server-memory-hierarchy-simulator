@@ -1,0 +1,90 @@
+{
+  "normal": {
+    "event_count": 20000,
+    "event_mix": {
+      "AVAILABILITY_CHECK": 0.1023,
+      "BOOKING_WRITE": 0.1025,
+      "FARE_CALCULATION": 0.105,
+      "PAYMENT_STATUS_READ": 0.1071,
+      "PERSISTENCE_WRITE": 0.0502,
+      "PNR_STATUS_LOOKUP": 0.1096,
+      "REFUND_CALCULATION": 0.1077,
+      "ROUTE_LOOKUP": 0.104,
+      "SEAT_MAP_READ": 0.1018,
+      "TRAIN_SEARCH": 0.1097
+    },
+    "request_rate_per_s": 10.92,
+    "time_span_s": 1830.944,
+    "read_write_ratio": 5.549,
+    "unique_trains_touched": 2170,
+    "top5_hot_trains": [
+      {
+        "train_number": "00851",
+        "events": 900
+      },
+      {
+        "train_number": "00852",
+        "events": 571
+      },
+      {
+        "train_number": "01081",
+        "events": 372
+      },
+      {
+        "train_number": "01082",
+        "events": 301
+      },
+      {
+        "train_number": "01149",
+        "events": 220
+      }
+    ],
+    "hot_train_concentration": 0.1182,
+    "validation_issues": 0,
+    "validation_issue_sample": []
+  },
+  "peak": {
+    "event_count": 20000,
+    "event_mix": {
+      "AVAILABILITY_CHECK": 0.0909,
+      "BOOKING_WRITE": 0.1761,
+      "FARE_CALCULATION": 0.0929,
+      "PAYMENT_STATUS_READ": 0.1002,
+      "PERSISTENCE_WRITE": 0.0839,
+      "PNR_STATUS_LOOKUP": 0.0903,
+      "REFUND_CALCULATION": 0.0922,
+      "ROUTE_LOOKUP": 0.0911,
+      "SEAT_MAP_READ": 0.0952,
+      "TRAIN_SEARCH": 0.0872
+    },
+    "request_rate_per_s": 356.15,
+    "time_span_s": 56.156,
+    "read_write_ratio": 2.846,
+    "unique_trains_touched": 1608,
+    "top5_hot_trains": [
+      {
+        "train_number": "00851",
+        "events": 2164
+      },
+      {
+        "train_number": "00852",
+        "events": 831
+      },
+      {
+        "train_number": "01081",
+        "events": 550
+      },
+      {
+        "train_number": "01082",
+        "events": 388
+      },
+      {
+        "train_number": "01151",
+        "events": 262
+      }
+    ],
+    "hot_train_concentration": 0.2097,
+    "validation_issues": 0,
+    "validation_issue_sample": []
+  }
+}

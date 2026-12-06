@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "booking_event/v1",
+  "type": "object",
+  "required": [
+    "event_id", "timestamp_offset_ms", "scenario", "request_type",
+    "read_or_write", "record_origin", "generator_seed"
+  ],
+  "properties": {
+    "event_id": {"type": "string", "pattern": "^[N|P]EV[0-9]{4}-[0-9]{8}$"},
+    "timestamp_offset_ms": {"type": "number", "minimum": 0},
+    "scenario": {"enum": ["normal", "peak"]},
+    "request_type": {
+      "enum": [
+        "TRAIN_SEARCH", "ROUTE_LOOKUP", "SEAT_MAP_READ",
+        "AVAILABILITY_CHECK", "PNR_STATUS_LOOKUP", "BOOKING_WRITE",
+        "FARE_CALCULATION", "REFUND_CALCULATION",
+        "PAYMENT_STATUS_READ", "PERSISTENCE_WRITE"
+      ]
+    },
+    "synthetic_pnr": {"type": ["string", "null"],
+                      "pattern": "^SIMPNR[0-9]{9}$"},
+    "train_number": {"type": "string"},
+    "train_name": {"type": ["string", "null"]},
+    "source_station_code": {"type": "string"},
+    "destination_station_code": {"type": "string"},
+    "journey_date": {"type": "string"},
+    "travel_class": {"type": "string"},
+    "seat_map_segment": {"type": ["string", "null"]},
+    "fare_components": {"type": ["object", "null"]},
+    "read_or_write": {"enum": ["read", "write"]},
+    "memory_address": {"type": ["integer", "null"], "minimum": 0},
+    "logical_object": {"type": ["string", "null"]},
+    "locality_group": {"type": "string"},
+    "record_origin": {"const": "synthetic_event"},
+    "generator_seed": {"type": "integer"}
+  },
+  "additionalProperties": false
+}
