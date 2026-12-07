@@ -25,7 +25,7 @@ PENDING USER ACTION · NOT IMPLEMENTED
 | CircuitVerse DMA controller FSM | **VERIFIED in browser** | imported + FSM cycle IDLE→REQ→XFER→DONE→IDLE observed live |
 | CPUlator LC-3 programs | **PENDING USER ACTION — BLOCKED** | CPUlator does not support LC-3 (only Nios II/ARMv7/MIPS/RISC-V). See `docs/cpulator/README.md` for alternatives (lc3tools, PennSim) |
 | Final PBL report (≤12 pp) | PENDING USER ACTION | needs team names/roles/% contributions |
-| CircuitVerse share URLs | PENDING USER ACTION | browser session not signed in; projects verified but not published online |
+| CircuitVerse share URLs | **VERIFIED** | all 3 projects published Public and pages confirmed — see §4 |
 
 ## 2. Test results (actual, this run)
 
@@ -67,7 +67,16 @@ to match the live validator (key order, `orderedTabs`, scope schema,
 Limitations stated honestly: the FP adder is an educational datapath
 (shifter/normalize/round are conceptual Text blocks); the DMA
 circuit is a controller FSM only — no bus arbitration or real memory
-bus; no share URLs yet (sign-in required).
+bus.
+
+**Published (all Public, pages verified):**
+
+- Tag comparator → https://circuitverse.org/users/493371/projects/coa-pbl-cache-tag-comparator
+- FP adder → https://circuitverse.org/users/493371/projects/coa-pbl-ieee-754-floating-point-adder
+- DMA controller → https://circuitverse.org/users/493371/projects/coa-pbl-dma-controller
+
+Circuit canvas evidence: `docs/circuitverse/evidence/fp_adder_circuit.png`,
+`docs/circuitverse/evidence/dma_controller_circuit.png`.
 
 ## 5. Dataset verification
 
@@ -101,16 +110,18 @@ bus; no share URLs yet (sign-in required).
 - DMA demo is FSM-level only.
 - CPUlator path blocked → LC-3 execution evidence still needed via
   lc3tools/PennSim (assembly sources are ready).
-- CircuitVerse projects not yet published (need signed-in session).
+- ~~CircuitVerse projects not yet published~~ — resolved; all three
+  published Public (see §4).
 - Railway data is a ~2016 snapshot via an unlicensed GitHub mirror.
 
 ## 8. Steps requiring user action
 
 1. Run `docs/cpulator/*.s` in lc3tools or PennSim; capture assemble +
    run evidence (checklist in `docs/cpulator/README.md`).
-2. Sign in to circuitverse.org → re-import the three `.csproj` →
-   save online → paste share URLs into `docs/circuitverse/README.md`;
-   take screenshots for the report.
+2. ~~Sign in to circuitverse.org~~ — done; all three projects
+   published with URLs recorded in `docs/circuitverse/README.md`.
+   Optional: capture full-page screenshots for the report (canvas
+   PNGs already in `docs/circuitverse/evidence/`).
 3. Supply team member names, roles, and contribution percentages for
    the report's contribution table; then the ≤12-page report can be
    finalized.

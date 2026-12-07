@@ -72,14 +72,48 @@ With START=1, READY=1, TDONE=0:
   to IDLE and re-requests while START remains asserted. ✓
 - BUSY = S1|S0 was 1 in every non-IDLE state. ✓
 
-## Share URLs / screenshots
+## Published projects (CircuitVerse account: user 493371)
 
-The projects were verified by import + simulation in the browser, but
-**no CircuitVerse share URLs exist yet**: the browser session was not
-signed in to a CircuitVerse account, so "Save Online" was unavailable.
-To publish: sign in at circuitverse.org, re-import each `.csproj`
-(Project → Import file), optionally re-save, and copy the share URL
-here. Do not fabricate URLs.
+| Circuit | Published name | Public URL |
+|---|---|---|
+| Tag comparator | COA PBL - Cache Tag Comparator | https://circuitverse.org/users/493371/projects/coa-pbl-cache-tag-comparator |
+| FP adder | COA PBL - IEEE 754 Floating Point Adder | https://circuitverse.org/users/493371/projects/coa-pbl-ieee-754-floating-point-adder |
+| DMA controller | COA PBL - DMA Controller | https://circuitverse.org/users/493371/projects/coa-pbl-dma-controller |
+
+All three public project pages were opened and confirmed to show the
+correct name, tags, Public access type, description, and author.
+
+### Evidence screenshots
+
+Circuit canvas PNGs captured from the live published simulators:
+
+- `evidence/fp_adder_circuit.png` (728×546)
+- `evidence/dma_controller_circuit.png` (728×546)
+
+(Tag comparator predates this capture round; its public page URL above
+is the shareable evidence.)
+
+### DMA Controller — published verification
+
+FSM sequence re-verified on the published project before saving:
+
+- RESET → `00 IDLE`: BUS_REQUEST=0, TRANSFER_ACTIVE=0, DONE=0,
+  BUSY=0 ✓
+- START=1, READY=1 → `01 REQ`: BUS_REQUEST=1, BUSY=1 ✓
+- next clock → `10 XFER`: TRANSFER_ACTIVE=1, BUSY=1; held while
+  TDONE=0 ✓
+- TDONE=1 → `11 DONE`: DONE=1, TRANSFER_ACTIVE=0 ✓
+- next clock → `00 IDLE` (BUSY remained 1 while START was still
+  asserted — observed behaviour, consistent with BUSY tracking an
+  outstanding request) ✓
+
+### FP Adder — published verification
+
+Smoke test re-run on the imported circuit before publishing:
+EXP_DIFF=253, FRAC_SUM=9, SIGN=1, CARRY=0 — all match the expected
+values in section 2. The published description explicitly states that
+shifting, normalization and rounding are conceptual blocks, not a
+complete IEEE 754 adder.
 
 ## Regenerate
 

@@ -77,7 +77,7 @@ scripts/           build_dataset.py (dataset pipeline entry point)
 | Metrics: hit/miss, AMAT, CPI, cycles, PF rate, TLB rate, DMA savings | `experiments.py` `cache_metrics` + records |
 | Invalid config/address, overflow/underflow handling | `config.py` `ConfigError`, `vm.py` `VMError`, `fee.py` status flags |
 | Menu/command interface | `cli.py` |
-| CircuitVerse demos | `docs/circuitverse/projects/*.csproj` — **verified in circuitverse.org** (see `docs/circuitverse/README.md`) |
+| CircuitVerse demos | `docs/circuitverse/projects/*.csproj` — **published & verified** on circuitverse.org (URLs in `docs/circuitverse/README.md`) |
 | CPUlator assembly | `docs/cpulator/*.s` (LC-3) — CPUlator lacks LC-3; run via lc3tools/PennSim, see `docs/cpulator/README.md` |
 
 **Status:** see `docs/FINAL_VERIFICATION_REPORT.md` for the full
