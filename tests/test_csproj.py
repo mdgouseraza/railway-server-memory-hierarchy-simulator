@@ -29,8 +29,10 @@ class TestCsproj(unittest.TestCase):
                         and "objectType" in v[0]):
                     for e in v:
                         for pn, idx in e["customData"]["nodes"].items():
-                            self.assertIsNotNone(idx)
-                            self.assertLess(idx, len(nodes))
+                            idxs = idx if isinstance(idx, list) else [idx]
+                            for i in idxs:
+                                self.assertIsNotNone(i)
+                                self.assertLess(i, len(nodes))
             # symmetric connections
             for i, nd in enumerate(nodes):
                 for c in nd["connections"]:

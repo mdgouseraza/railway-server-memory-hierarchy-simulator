@@ -4,7 +4,7 @@
   "source_url": "https://data.gov.in/catalog/indian-railways-train-time-table",
   "mirror_url": "https://github.com/arunasank/indian-railways",
   "resource_used": "data/trains.json (train-wise stops, times, distances, source/destination)",
-  "retrieved_at_utc": "2026-12-06T20:19:15.598145+00:00",
+  "retrieved_at_utc": "2026-12-07T03:15:16.138097+00:00",
   "licence": "GODL-India for underlying OGD data; GitHub mirror repository carries no explicit licence file",
   "terms_statement": "Public government open data; used as reference catalogue only. No live service was accessed.",
   "raw_snapshot": {

@@ -1,35 +1,48 @@
-# CPUlator verification checklist (LC-3)
+# CPUlator verification — STATUS: BLOCKED (architecture unsupported)
 
-Both files in `cpulator/` are **LC-3 assembly** (directives `.ORIG`,
-`.FILL`, `.STRING`; registers R0–R7; TRAP x22=putc, x23=halt).
-CPUlator supports LC-3 — select the **LC-3** target before assembling.
+## Finding (verified 2026-12-07)
 
-I cannot execute CPUlator (browser simulator); run these steps yourself
-and paste results into the report appendix.
+**CPUlator does not support LC-3.** The simulator at
+cpulator.01xz.net supports only Nios II, ARMv7, MIPS32, and RISC-V
+RV32 (see https://cpulator.01xz.net/doc/). LC-3 is not among the
+instruction sets, so the two assembly programs in this directory
+**cannot be executed in CPUlator**.
 
-## tag_comparator.s
+The `.s` files remain valid **LC-3 assembly** (directives `.ORIG`,
+`.FILL`, `.STRING`; registers R0–R7; TRAP x22=putc, x23=halt) and are
+kept as the hardware-demo source. Per project rules the architecture
+was NOT silently changed.
 
-Expected: prints `2` (index of tag 3003 in the table) then halts.
+## Recommended alternatives for LC-3 execution
 
-1. New → LC-3 → paste source → Assemble (expect 0 errors).
-2. Run; record registers R0–R7 after halt.
-3. Boundary tests: change `QUERY .FILL #4004` → expect `3`;
-   change to `#9999` → expect `N`.
+| Tool | URL / how to get it | Notes |
+|---|---|---|
+| **lc3tools** (official, used in COA courses) | https://highered.mheducation.com/sites/digital_resources/yale_lily/lc3/ | Download contains `asm` + `sim` binaries for macOS/Linux/Windows |
+| **PennSim** (LC-3/LC-3b, Java GUI) | https://github.com/dadler64/PennSim | Actively maintained fork of the UPenn simulator |
 
-## dma_control.s
+Suggested workflow with lc3tools:
 
+```bash
+git clone https://github.com/yale-lily/lc3tools   # or download release
+cd lc3tools && make                               # builds bin/asm, bin/sim
+bin/asm tag_comparator.s                          # → tag_comparator.bin + .obj
+bin/sim tag_comparator.bin                        # runs, prints output
+```
+
+## Expected behaviour (for whoever runs it)
+
+### tag_comparator.s
+Prints `2` (index of tag 3003 in the table), then halts.
+Boundary checks: `QUERY .FILL #4004` → `3`; `#9999` → `N`.
+
+### dma_control.s
 Models the *programming sequence* for a memory-mapped DMA controller
-(registers at xF000–xF004). It is NOT a real DMA engine — the "transfer"
-is whatever your MMIO model does; the assembly only shows setup +
-poll-for-DONE. Do not claim bus arbitration from it.
+(registers at xF000–xF004). It is NOT a real DMA engine — the
+"transfer" is whatever the MMIO model does; the assembly only shows
+setup + poll-for-DONE. Expect `D` printed after the poll loop exits.
 
-1. Check your CPUlator MMIO map supports xF000+; if not, edit the five
-   `DMA_*` address cells.
-2. Assemble → Run → expect `D` printed after the poll loop exits.
-3. Inspect DATAdst (x3000 area) before/after to see what the controller
-   "transferred" in your model.
+## Evidence to capture (when run in an LC-3 tool)
 
-## Evidence to capture
-
-Assemble output, run screenshot, final registers, memory dump of
-DATAdst/TAGTABLE, and a one-line expected-vs-observed table per program.
+Assemble output, run screenshot/log, final registers R0–R7, memory
+dump of DATAdst/TAGTABLE, and an expected-vs-observed table per
+program.

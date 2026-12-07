@@ -2,8 +2,11 @@
  "name": "COA-PBL Cache Tag Comparator",
  "timePeriod": 500,
  "clockEnabled": true,
- "projectId": "rzJwj4clrm0MCMoEE3aX",
- "focussedCircuit": 86321480236,
+ "projectId": "qYE3sd9uOfrXC5reZYwp",
+ "focussedCircuit": 78504930091,
+ "orderedTabs": [
+  78504930091
+ ],
  "scopes": [
   {
    "layout": {
@@ -13,6 +16,7 @@
     "title_y": 13,
     "titleEnabled": true
    },
+   "verilogMetadata": {},
    "allNodes": [
     {
      "x": 10,
@@ -135,8 +139,8 @@
      ]
     },
     {
-     "x": 210,
-     "y": 160.0,
+     "x": 2500,
+     "y": 2500,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -146,8 +150,8 @@
      ]
     },
     {
-     "x": 210,
-     "y": 180.0,
+     "x": 2537,
+     "y": 2553,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -187,8 +191,8 @@
      ]
     },
     {
-     "x": 210,
-     "y": 210.0,
+     "x": 2574,
+     "y": 2606,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -198,8 +202,8 @@
      ]
     },
     {
-     "x": 210,
-     "y": 230.0,
+     "x": 2611,
+     "y": 2659,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -239,8 +243,8 @@
      ]
     },
     {
-     "x": 210,
-     "y": 260.0,
+     "x": 2648,
+     "y": 2712,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -250,8 +254,8 @@
      ]
     },
     {
-     "x": 210,
-     "y": 280.0,
+     "x": 2685,
+     "y": 2765,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -291,8 +295,8 @@
      ]
     },
     {
-     "x": 210,
-     "y": 310.0,
+     "x": 2722,
+     "y": 2818,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -302,8 +306,8 @@
      ]
     },
     {
-     "x": 210,
-     "y": 330.0,
+     "x": 2759,
+     "y": 2871,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -363,8 +367,8 @@
      ]
     },
     {
-     "x": 390,
-     "y": 260.0,
+     "x": 2796,
+     "y": 2924,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -374,8 +378,8 @@
      ]
     },
     {
-     "x": 390,
-     "y": 280.0,
+     "x": 2833,
+     "y": 2977,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -385,8 +389,8 @@
      ]
     },
     {
-     "x": 390,
-     "y": 300.0,
+     "x": 2870,
+     "y": 3030,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -396,8 +400,8 @@
      ]
     },
     {
-     "x": 390,
-     "y": 320.0,
+     "x": 2907,
+     "y": 3083,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -438,8 +442,8 @@
      ]
     },
     {
-     "x": 550,
-     "y": 280.0,
+     "x": 2944,
+     "y": 3136,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -449,8 +453,8 @@
      ]
     },
     {
-     "x": 550,
-     "y": 300.0,
+     "x": 2981,
+     "y": 3189,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -480,8 +484,8 @@
      ]
     },
     {
-     "x": 690,
-     "y": 290.0,
+     "x": 3018,
+     "y": 3242,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -511,8 +515,8 @@
      ]
     },
     {
-     "x": 800,
-     "y": 280,
+     "x": 3055,
+     "y": 3295,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -522,8 +526,8 @@
      ]
     },
     {
-     "x": 800,
-     "y": 340,
+     "x": 3092,
+     "y": 3348,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -533,8 +537,9 @@
      ]
     }
    ],
-   "id": 86321480236,
+   "id": 78504930091,
    "name": "Tag Comparator",
+   "restrictedCircuitElementsUsed": [],
    "nodes": [
     12,
     13,
@@ -588,7 +593,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "wsTHhd7SaziklGkIAJ6D"
+        "id": "STGJi6pQCbej48fBJbw3"
        }
       ],
       "nodes": {
@@ -611,7 +616,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "553AAoTTJtFve0DZVliE"
+        "id": "FCkOpncKbaF6lits13C3"
        }
       ],
       "nodes": {
@@ -634,7 +639,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "rPsccDaYc4xfErP3vWC7"
+        "id": "N6pwsbRXWBfd88ZaCmSO"
        }
       ],
       "nodes": {
@@ -657,7 +662,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "F04m9WfVzpvQ6HKSs5n1"
+        "id": "4MbXaIOmPvhWFJp0CPp0"
        }
       ],
       "nodes": {
@@ -680,7 +685,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "242Y9IdlooUpjxx4MA4k"
+        "id": "T5eRW38qXojj6USEUgeK"
        }
       ],
       "nodes": {
@@ -703,7 +708,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "xFs4O9Sfm5jkfus9hcW1"
+        "id": "fv1LVvu0SNGKdXUqBdlW"
        }
       ],
       "nodes": {
@@ -726,7 +731,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "dyZtMJbVZrZXg8RFwLQR"
+        "id": "xmJODXH09jq4FRBgoWwl"
        }
       ],
       "nodes": {
@@ -749,7 +754,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "86zois1DqiDmQFAUEyhd"
+        "id": "DbSYuwdwIpAmM61bIhSU"
        }
       ],
       "nodes": {
@@ -772,7 +777,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "WLhqWB0esOpxyDBnuO6b"
+        "id": "1fKozK0dd6cikXukEd3r"
        }
       ],
       "nodes": {
@@ -797,8 +802,10 @@
        1
       ],
       "nodes": {
-       "inp0": 9,
-       "inp1": 10,
+       "inp": [
+        9,
+        10
+       ],
        "output1": 11
       }
      }
@@ -818,8 +825,10 @@
        1
       ],
       "nodes": {
-       "inp0": 14,
-       "inp1": 15,
+       "inp": [
+        14,
+        15
+       ],
        "output1": 16
       }
      }
@@ -839,8 +848,10 @@
        1
       ],
       "nodes": {
-       "inp0": 19,
-       "inp1": 20,
+       "inp": [
+        19,
+        20
+       ],
        "output1": 21
       }
      }
@@ -860,8 +871,10 @@
        1
       ],
       "nodes": {
-       "inp0": 24,
-       "inp1": 25,
+       "inp": [
+        24,
+        25
+       ],
        "output1": 26
       }
      }
@@ -883,10 +896,12 @@
        1
       ],
       "nodes": {
-       "inp0": 29,
-       "inp1": 30,
-       "inp2": 31,
-       "inp3": 32,
+       "inp": [
+        29,
+        30,
+        31,
+        32
+       ],
        "output1": 33
       }
      }
@@ -906,8 +921,10 @@
        1
       ],
       "nodes": {
-       "inp0": 38,
-       "inp1": 39,
+       "inp": [
+        38,
+        39
+       ],
        "output1": 40
       }
      }
@@ -950,7 +967,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "KyGuxlAGBSzwKJGcoeQv"
+        "id": "8XMAORomJmJqn1xTx6U5"
        }
       ],
       "nodes": {
@@ -973,7 +990,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "1tzjejKsVyvNQXU3l3jr"
+        "id": "evUGmbhCsGOy4JmA5fjK"
        }
       ],
       "nodes": {

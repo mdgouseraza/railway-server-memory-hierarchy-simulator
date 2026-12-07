@@ -2,8 +2,11 @@
  "name": "COA-PBL FP Adder (block-level)",
  "timePeriod": 500,
  "clockEnabled": true,
- "projectId": "8vcScy7O0hplraapf5El",
- "focussedCircuit": 18422799311,
+ "projectId": "fg8TGxEZgiFsiGBglRp3",
+ "focussedCircuit": 73532824814,
+ "orderedTabs": [
+  73532824814
+ ],
  "scopes": [
   {
    "layout": {
@@ -13,6 +16,7 @@
     "title_y": 13,
     "titleEnabled": true
    },
+   "verilogMetadata": {},
    "allNodes": [
     {
      "x": 10,
@@ -95,8 +99,8 @@
      ]
     },
     {
-     "x": 280,
-     "y": 430,
+     "x": 2500,
+     "y": 2500,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -164,8 +168,8 @@
      "connections": []
     },
     {
-     "x": 460,
-     "y": 420,
+     "x": 2537,
+     "y": 2553,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -175,8 +179,8 @@
      ]
     },
     {
-     "x": 460,
-     "y": 430,
+     "x": 2574,
+     "y": 2606,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -186,8 +190,8 @@
      ]
     },
     {
-     "x": 460,
-     "y": 440,
+     "x": 2611,
+     "y": 2659,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -257,8 +261,8 @@
      ]
     },
     {
-     "x": 720,
-     "y": 420,
+     "x": 2648,
+     "y": 2712,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -268,8 +272,8 @@
      ]
     },
     {
-     "x": 720,
-     "y": 430,
+     "x": 2685,
+     "y": 2765,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -279,8 +283,8 @@
      ]
     },
     {
-     "x": 720,
-     "y": 440,
+     "x": 2722,
+     "y": 2818,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -320,8 +324,8 @@
      ]
     },
     {
-     "x": 730,
-     "y": 310.0,
+     "x": 2759,
+     "y": 2871,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -331,8 +335,8 @@
      ]
     },
     {
-     "x": 730,
-     "y": 330.0,
+     "x": 2796,
+     "y": 2924,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -382,8 +386,8 @@
      ]
     },
     {
-     "x": 950,
-     "y": 450,
+     "x": 2833,
+     "y": 2977,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -393,8 +397,8 @@
      ]
     },
     {
-     "x": 950,
-     "y": 450,
+     "x": 2870,
+     "y": 3030,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -404,8 +408,8 @@
      ]
     },
     {
-     "x": 950,
-     "y": 450,
+     "x": 2907,
+     "y": 3083,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -415,8 +419,8 @@
      ]
     },
     {
-     "x": 950,
-     "y": 450,
+     "x": 2944,
+     "y": 3136,
      "type": 2,
      "bitWidth": 1,
      "label": "",
@@ -426,8 +430,9 @@
      ]
     }
    ],
-   "id": 18422799311,
+   "id": 73532824814,
    "name": "FP Adder (educational)",
+   "restrictedCircuitElementsUsed": [],
    "nodes": [
     8,
     15,
@@ -541,7 +546,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "jhe6fdUtMvREx1TNeAdy"
+        "id": "JvPfvjrXTZAHLMLbOGXs"
        }
       ],
       "nodes": {
@@ -564,7 +569,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "LMG5Fxem8oEPCFp2hNBZ"
+        "id": "Ddfmq4zsGFuSKwtPZ8tE"
        }
       ],
       "nodes": {
@@ -587,7 +592,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "Jq6dJtm0RI7rjyWdP3Bi"
+        "id": "oIm3gbHhX5HOpxKVEjGT"
        }
       ],
       "nodes": {
@@ -610,7 +615,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "uVb0mxL0hSxrXgVyJKRw"
+        "id": "k5vIvxOOasmb829di4LK"
        }
       ],
       "nodes": {
@@ -633,7 +638,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "LBGD3xSt8nv38rDukpdT"
+        "id": "BauzF7L9Kk4hK7BwGhE5"
        }
       ],
       "nodes": {
@@ -656,7 +661,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "aXSCbuLZWVeUHxeR5SyN"
+        "id": "ID3AZ0EOhaAzfp9c6wmP"
        }
       ],
       "nodes": {
@@ -788,8 +793,10 @@
        1
       ],
       "nodes": {
-       "inp0": 27,
-       "inp1": 28,
+       "inp": [
+        27,
+        28
+       ],
        "output1": 29
       }
      }
@@ -811,7 +818,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "2DRtvbwChaUwIaxQUlhL"
+        "id": "Ps2OMLxaN86kxuSBl8C9"
        }
       ],
       "nodes": {
@@ -834,7 +841,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "TiKP0LY9QtXG1aSs7njM"
+        "id": "KjkcHbaoVdpANO2uaBo0"
        }
       ],
       "nodes": {
@@ -857,7 +864,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "8kLrDfI0Pd7YZ9xrnmCm"
+        "id": "9jXEbzsp1WcL9sxWblYA"
        }
       ],
       "nodes": {
@@ -880,7 +887,7 @@
        {
         "x": 0,
         "y": 20,
-        "id": "ZyAJADoUvtGhEwD5KYcV"
+        "id": "I9WuP3aBq1FgbjeqSs2t"
        }
       ],
       "nodes": {

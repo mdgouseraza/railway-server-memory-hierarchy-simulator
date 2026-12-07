@@ -175,8 +175,12 @@ def normalize_trains(raw_path: str | Path = RAW_PATH) -> dict:
                        "has no explicit licence file",
         },
     }
-    PROCESSED_PATH.parent.mkdir(parents=True, exist_ok=True)
-    PROCESSED_PATH.write_text(json.dumps(out, indent=1))
+    # Only persist when normalizing the real raw snapshot; callers that
+    # pass a custom raw_path (e.g. tests) get a pure in-memory result and
+    # must not clobber data/processed/trains_normalized.json.
+    if Path(raw_path) == RAW_PATH:
+        PROCESSED_PATH.parent.mkdir(parents=True, exist_ok=True)
+        PROCESSED_PATH.write_text(json.dumps(out, indent=1))
     return out
 
 

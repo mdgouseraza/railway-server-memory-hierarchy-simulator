@@ -46,6 +46,11 @@ class Scope:
         self.allNodes: list[dict] = []
         self.elements: dict[str, list[dict]] = {}
         self.wire_nodes: list[int] = []
+        # Junction nodes must NOT share x or y coordinates: aligned
+        # type-2 nodes get merged by CircuitVerse's wire convergence,
+        # shorting unrelated nets. A global diagonal lattice guarantees
+        # every junction has a unique row and column.
+        self._jcount = 0
 
     def _node(self, x, y, ntype, bw=1):
         idx = len(self.allNodes)
@@ -58,11 +63,19 @@ class Scope:
         return self._node(dx, dy, ptype, bw)
 
     def wire(self, pin_indices, x, y):
-        """Join pins into one net via a type-2 junction node."""
+        """Join pins into one net via a type-2 junction node.
+
+        The junction is placed on a global diagonal lattice so that no
+        two junctions share an x or y coordinate (aligned junctions are
+        merged by CircuitVerse, shorting nets). `x`,`y` are ignored for
+        placement but kept for call-site readability.
+        """
         pin_indices = [p for p in pin_indices if p is not None]
         if len(pin_indices) < 2:
             return pin_indices[0] if pin_indices else None
-        w = self._node(x, y, 2, 1)
+        k = self._jcount
+        self._jcount += 1
+        w = self._node(2500 + k * 37, 2500 + k * 53, 2, 1)
         self.allNodes[w]["connections"] = list(pin_indices)
         for p in pin_indices:
             self.allNodes[p]["connections"].append(w)
@@ -115,8 +128,16 @@ class Scope:
         for name, dx, dy, ptype, pbw in offs:
             pin_nodes[name] = self.pin(dx, dy, ptype, pbw)
         in_names = self._gate_input_names(gtype, n_in)
+        if gtype in ("NotGate", "TwoComplement"):
+            nodes_map = {"inp1": pin_nodes["inp1"],
+                         "output1": pin_nodes["output1"]}
+        else:
+            # cv-frontend saves multi-input gates as nodes.inp = [ids]
+            nodes_map = {"inp": [pin_nodes[f"inp{i}"]
+                                 for i in range(n_in)],
+                         "output1": pin_nodes["output1"]}
         self.elem(gtype, x, y, "RIGHT",
-                  self._gate_params(gtype, n_in, bw), pin_nodes)
+                  self._gate_params(gtype, n_in, bw), nodes_map)
         for i, pname in enumerate(in_names):
             if i < len(in_pins) and in_pins[i] is not None:
                 self.connect(in_pins[i], pin_nodes[pname],
@@ -227,19 +248,25 @@ class Scope:
         scope = {
             "layout": {"width": 100, "height": 50, "title_x": 50,
                        "title_y": 13, "titleEnabled": True},
+            "verilogMetadata": {},
             "allNodes": self.allNodes,
             "id": random.randint(10**10, 10**11 - 1),
             "name": self.name,
+            "restrictedCircuitElementsUsed": [],
             "nodes": self.wire_nodes,
         }
         for k, v in self.elements.items():
             scope[k] = v
+        # Import validator requires these top-level keys in this order:
+        # name,timePeriod,clockEnabled,projectId,focussedCircuit,
+        # orderedTabs,scopes  (cv-frontend src/file/Open.js)
         return {
             "name": title,
             "timePeriod": 500,
             "clockEnabled": True,
             "projectId": _rid(20),
             "focussedCircuit": scope["id"],
+            "orderedTabs": [scope["id"]],
             "scopes": [scope],
         }
 
