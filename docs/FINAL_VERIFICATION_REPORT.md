@@ -23,7 +23,7 @@ PENDING USER ACTION · NOT IMPLEMENTED
 | CircuitVerse tag comparator | **VERIFIED in browser** | imported + all 5 test vectors pass — see `docs/circuitverse/README.md` |
 | CircuitVerse FP adder block | **VERIFIED in browser** | imported + smoke test passes (EXP_DIFF=253, FRAC_SUM=9, SIGN=1) |
 | CircuitVerse DMA controller FSM | **VERIFIED in browser** | imported + FSM cycle IDLE→REQ→XFER→DONE→IDLE observed live |
-| CPUlator LC-3 programs | **PENDING USER ACTION — BLOCKED** | CPUlator does not support LC-3 (only Nios II/ARMv7/MIPS/RISC-V). See `docs/cpulator/README.md` for alternatives (lc3tools, PennSim) |
+| LC-3 assembly programs (tag comparator, DMA control) | **VERIFIED via lc3tools** | assembled 0 errors + executed in lc3sim; outputs `2`/`3`/`N` and `D` confirmed — see `docs/cpulator/README.md`. CPUlator itself still unsupported (no LC-3) |
 | Final PBL report (≤12 pp) | PENDING USER ACTION | needs team names/roles/% contributions |
 | CircuitVerse share URLs | **VERIFIED** | all 3 projects published Public and pages confirmed — see §4 |
 
@@ -108,16 +108,16 @@ Circuit canvas evidence: `docs/circuitverse/evidence/fp_adder_circuit.png`,
   protocols.
 - FP hardware demo is partial by design (see above).
 - DMA demo is FSM-level only.
-- CPUlator path blocked → LC-3 execution evidence still needed via
-  lc3tools/PennSim (assembly sources are ready).
+- ~~CPUlator path blocked~~ — resolved via lc3tools; both LC-3 programs
+  assemble and run correctly (CPUlator itself still lacks LC-3).
 - ~~CircuitVerse projects not yet published~~ — resolved; all three
   published Public (see §4).
 - Railway data is a ~2016 snapshot via an unlicensed GitHub mirror.
 
 ## 8. Steps requiring user action
 
-1. Run `docs/cpulator/*.s` in lc3tools or PennSim; capture assemble +
-   run evidence (checklist in `docs/cpulator/README.md`).
+1. ~~Run `docs/cpulator/*.s` in lc3tools~~ — done; both programs
+   verified, evidence in `docs/cpulator/evidence/`.
 2. ~~Sign in to circuitverse.org~~ — done; all three projects
    published with URLs recorded in `docs/circuitverse/README.md`.
    Optional: capture full-page screenshots for the report (canvas

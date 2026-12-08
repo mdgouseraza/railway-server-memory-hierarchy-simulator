@@ -1,5 +1,5 @@
 ; =====================================================================
-; tag_comparator.s -- CPUlator demo (LC-3 ISA) for the COA PBL
+; tag_comparator.s -- LC-3 demo for the COA PBL (verified with lc3tools)
 ;
 ; Demonstrates what a cache "tag comparator" does in hardware: given a
 ; query tag, compare it against every tag stored in a small table and
@@ -12,7 +12,8 @@
 ;   index 1 -> tag 2002      index 3 -> tag 4004
 ; Expected output: "2"
 ;
-; LC-3 trap codes used: x22 = putc (print char in R0), x23 = halt.
+; LC-3 trap codes used (lc3tools/Patt&Patel monitor): x21 = OUT
+; (print char in R0), x25 = HALT. Pseudo-ops OUT/HALT emit the same.
 ; LC-3 has no SUB: diff = a - b  is computed as  a + (~b) + 1.
 ; =====================================================================
 
@@ -24,9 +25,9 @@
 
         LEA  R1, TAGTABLE     ; R1 = base of tag table
         LEA  R2, TABLELEN     ; R2 -> length cell
-        LDR  R2, R2           ; R2 = 4 (num entries)
+        LDR  R2, R2, #0       ; R2 = 4 (num entries)
         LEA  R3, QUERY        ; R3 -> query cell
-        LDR  R3, R3           ; R3 = query tag
+        LDR  R3, R3, #0       ; R3 = query tag
 
         ; R4 = index = 0
         ADD  R4, R0, #0
@@ -41,17 +42,23 @@ LOOP    ; while R4 < R2  <=>  (R2 - R4 - 1) >= 0
 
 COMPARE ; addr = R1 + R4 (word-addressed memory: one word per tag)
         ADD  R6, R1, R4
-        LDR  R6, R6          ; R6 = tagTable[index]
+        LDR  R6, R6, #0       ; R6 = tagTable[index]
 
         ; diff = current - query = R6 + ~R3 + 1
         NOT  R7, R3
         ADD  R7, R7, #1      ; R7 = -query
         ADD  R7, R7, R6      ; R7 = current - query
-        BRnz NEXT            ; not equal -> advance
+        ; NOTE: lc3tools' BRnz encodes cond=N|Z which lc3sim evaluates
+        ; as "branch if negative-or-zero". Use the unambiguous pair:
+        BRz  MATCH           ; diff == 0 -> equal
+        BR   NEXT            ; diff != 0 -> advance
 
-        ; match: print index as ASCII digit ('0' + index)
-        ADD  R0, R4, #48     ; '0' = 48
-        TRAP x22             ; putc
+MATCH   ; match: print index as ASCII digit ('0' + index)
+        ; (ADD immediate is 5-bit signed, max +15, so 48 goes via memory)
+        LEA  R0, CHAR0
+        LDR  R0, R0, #0      ; R0 = '0' = 48
+        ADD  R0, R4, R0      ; R0 = '0' + index
+        TRAP x21             ; OUT: print char in R0
         BR   DONE
 
 NEXT    ADD  R4, R4, #1
@@ -59,13 +66,12 @@ NEXT    ADD  R4, R4, #1
 
 NOTFOUND
         LEA  R0, NCHAR
-        LDR  R0, R0
-        TRAP x22             ; print 'N'
+        LDR  R0, R0, #0
+        TRAP x21             ; OUT: print 'N'
 
-DONE    TRAP x23             ; halt
+DONE    TRAP x25             ; HALT
 
 ; ---------------- data -------------------------------------------------
-        .ALIGN 2
 TAGTABLE  .FILL #1001        ; index 0
           .FILL #2002        ; index 1
           .FILL #3003        ; index 2  <- matches query
@@ -73,5 +79,6 @@ TAGTABLE  .FILL #1001        ; index 0
 TABLELEN  .FILL #4
 QUERY     .FILL #3003        ; query tag
 NCHAR     .FILL #78          ; 'N'
+CHAR0     .FILL #48          ; '0'
 
         .END

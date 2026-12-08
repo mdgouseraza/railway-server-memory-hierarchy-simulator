@@ -78,7 +78,7 @@ scripts/           build_dataset.py (dataset pipeline entry point)
 | Invalid config/address, overflow/underflow handling | `config.py` `ConfigError`, `vm.py` `VMError`, `fee.py` status flags |
 | Menu/command interface | `cli.py` |
 | CircuitVerse demos | `docs/circuitverse/projects/*.csproj` — **published & verified** on circuitverse.org (URLs in `docs/circuitverse/README.md`) |
-| CPUlator assembly | `docs/cpulator/*.s` (LC-3) — CPUlator lacks LC-3; run via lc3tools/PennSim, see `docs/cpulator/README.md` |
+| LC-3 assembly demos | `docs/cpulator/*.s` — **verified in lc3tools/lc3sim** (CPUlator lacks LC-3; see `docs/cpulator/README.md`) |
 
 **Status:** see `docs/FINAL_VERIFICATION_REPORT.md` for the full
 VERIFIED / PENDING breakdown (tests, experiments, hardware demos,
