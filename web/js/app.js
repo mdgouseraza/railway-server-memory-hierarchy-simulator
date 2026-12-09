@@ -154,8 +154,10 @@ PAGES.dashboard = async root => {
         <h1 class="hero-title">The memory beneath<br>every <em>railway ticket</em>.</h1>
         <p class="hero-sub">A cycle-level simulation of the cache hierarchy,
         virtual memory, IEEE-754 fare arithmetic, I/O &amp; DMA and multicore
-        contention inside an IRCTC-scale booking server — every number
-        computed live by the Python simulator.</p>
+        contention inside a railway ticketing server — under
+        <b>realistic railway ticketing workloads</b>. Every number is
+        computed live by the Python simulator; this is a simulation,
+        not a real IRCTC system.</p>
         <div class="hero-cta">
           <a class="btn" href="#cache" style="text-decoration:none;display:inline-block">Run a simulation</a>
           <a class="btn secondary" href="#experiments" style="text-decoration:none;display:inline-block">See results</a>

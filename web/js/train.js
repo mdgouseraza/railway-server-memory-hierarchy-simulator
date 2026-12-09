@@ -8,7 +8,15 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const canvas = document.getElementById("train-canvas");
 if (!canvas) { /* not on dashboard — nothing to do */ }
-else init();
+else {
+  try { init(); }
+  catch (e) {
+    console.error("[train] init failed:", e);
+    window.__TRAIN_ERROR = String(e && e.stack || e);
+    canvas.style.display = "none"; // reveal the CSS gradient fallback
+  }
+}
+window.__TRAIN_DEBUG = { started: !!canvas };
 
 function init() {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -39,16 +47,19 @@ function init() {
   scene.background = skyTex;
 
   const camera = new THREE.PerspectiveCamera(55, 2, 0.1, 400);
-  camera.position.set(mobile ? 6.5 : 8.5, mobile ? 3.4 : 4.2, mobile ? 16 : 20);
+  const camBase = mobile ? { x: 10, y: 4.6, z: 24 } : { x: 12, y: 5.4, z: 27 };
+  camera.position.set(camBase.x, camBase.y, camBase.z);
+  const lookTarget = new THREE.Vector3(-7, 0.8, -13); // centre of the consist
 
   /* --- lights --- */
-  scene.add(new THREE.HemisphereLight(0x8fb4ff, 0x1a0f14, 0.55));
-  const sun = new THREE.DirectionalLight(0xffb066, 1.15);       // low dusk sun
+  scene.add(new THREE.HemisphereLight(0x8fb4ff, 0x1a0f14, 0.75));
+  const sun = new THREE.DirectionalLight(0xffb066, 1.35);       // low dusk sun
   sun.position.set(-30, 14, -60);
   scene.add(sun);
-  const rim = new THREE.DirectionalLight(0x46d8ff, 0.5);        // cool rim
+  const rim = new THREE.DirectionalLight(0x46d8ff, 0.65);        // cool rim
   rim.position.set(30, 10, -40);
   scene.add(rim);
+  scene.add(new THREE.AmbientLight(0x2a3a66, 0.5));
 
   /* --- materials --- */
   const M = {
@@ -237,15 +248,20 @@ function init() {
     const wr = speed * dt / WHEEL_R;
     for (const w of wheelList) w.rotation.x += wr;
 
-    // gentle train bob + sway
-    train.position.y = Math.sin(t * 2.1) * 0.02;
+    // gentle train bob + sway (baseline lift keeps wheels on the rail)
+    train.position.y = 0.62 + Math.sin(t * 2.1) * 0.02;
     train.rotation.z = Math.sin(t * 1.4) * 0.004;
+
+    // entrance: subtle scale-in over the first ~1.2 s
+    const k = Math.min(1, t / 1.2);
+    const e = 1 - Math.pow(1 - k, 3);
+    train.scale.setScalar(0.82 + 0.18 * e);
 
     // camera drift + mouse parallax
     const mx = (mouse.x || 0), my = (mouse.y || 0);
-    camera.position.x += ((mobile ? 6.5 : 8.5) + mx * 1.6 - camera.position.x) * 0.03;
-    camera.position.y += ((mobile ? 3.4 : 4.2) + my * 0.9 - camera.position.y) * 0.03;
-    camera.lookAt(0, 0.4, -14);
+    camera.position.x += ((camBase.x + mx * 1.8) - camera.position.x) * 0.03;
+    camera.position.y += ((camBase.y + my * 1.0) - camera.position.y) * 0.03;
+    camera.lookAt(lookTarget);
 
     // smoke
     smokeT += dt;
@@ -289,6 +305,18 @@ function init() {
   camera.aspect = w / h; camera.updateProjectionMatrix();
 
   if (reduced) { frame(); } else { raf = requestAnimationFrame(frame); }
+
+  // Diagnostic: render once synchronously and read a centre pixel —
+  // proves the scene actually draws (used by QA; harmless in prod).
+  window.__TRAIN_SAMPLE = () => {
+    renderer.render(scene, camera);
+    const gl = renderer.getContext();
+    const px = new Uint8Array(4);
+    const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+    gl.readPixels(w >> 1, h >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    return { w, h, px: Array.from(px), calls: renderer.info.render.calls,
+             tris: renderer.info.render.triangles };
+  };
 
   // pause when hero off-screen
   if ("IntersectionObserver" in window) {
