@@ -385,10 +385,16 @@ function init() {
   let t = 0, raf;
   const clock = new THREE.Clock();
   const WHEEL_R = 0.42;
+  let worldSpeed = 26;   // journey controller can override (station stops)
+  window.__TRAIN_CTRL = {
+    setSpeed(v) { worldSpeed = v; },
+    get speed() { return worldSpeed; },
+    get mode() { return state.mode; },
+  };
 
   function frame() {
     const dt = Math.min(clock.getDelta(), 0.05); t += dt;
-    const speed = 26; // world scroll speed u/s (+X travel => scroll -X)
+    const speed = worldSpeed; // world scroll speed u/s (+X travel => scroll -X)
 
     for (let i = 0; i < SLEEP_N; i++) {
       sleeperX[i] -= speed * dt;

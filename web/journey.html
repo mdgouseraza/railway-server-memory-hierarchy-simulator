@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Railway Memory System Simulator — Journey</title>
+<meta name="description" content="A cinematic railway journey through the memory architecture of an Indian Rail ticketing simulator — COA PBL.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="journey.css?v=1">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+</head>
+<body class="journey-body">
+
+<!-- persistent 3D scene -->
+<canvas id="train-canvas"></canvas>
+<div class="journey-vignette" aria-hidden="true"></div>
+
+<!-- top journey progress nav -->
+<nav class="journey-nav" id="journey-nav" aria-label="Journey stations">
+  <div class="jn-brand">RAIL&nbsp;MEMORY&nbsp;JOURNEY</div>
+  <div class="jn-dots" id="jn-dots"></div>
+  <a class="jn-dashboard" href="index.html">Classic dashboard ↗</a>
+</nav>
+
+<!-- scroll journey: one section per station -->
+<main class="journey-scroll" id="journey-scroll">
+  <section class="jsec" data-station="0" data-page="">
+    <div class="jsec-card">
+      <div class="kicker">COA PBL · FINAL DESTINATION AWAITS</div>
+      <h2>The memory beneath<br>every <span class="amber">railway ticket</span>.</h2>
+      <p class="muted">Scroll to board. The train travels through the memory hierarchy of an Indian Rail ticketing server — every station is a working simulator.</p>
+      <div class="jsec-hint">▼ scroll to depart</div>
+    </div>
+  </section>
+  <!-- station sections injected by journey.js -->
+</main>
+
+<!-- liquid-glass station panel -->
+<div class="station-overlay" id="station-overlay" hidden>
+  <div class="station-panel" role="dialog" aria-modal="false" aria-labelledby="page-title">
+    <header class="sp-head">
+      <div>
+        <span class="kicker" id="page-kicker">COA PBL</span>
+        <h2 id="page-title">Station</h2>
+        <p id="page-sub" class="muted"></p>
+      </div>
+      <button class="sp-close" id="sp-close" aria-label="Continue journey">Continue journey →</button>
+    </header>
+    <div class="sp-body" id="station-body"><div id="page"></div></div>
+  </div>
+</div>
+
+<span id="api-status" class="badge badge-warn" hidden>API: …</span>
+
+<script src="js/app.js?v=5"></script>
+<script type="module" src="js/train.js?v=7"></script>
+<script src="js/journey.js?v=1"></script>
+</body>
+</html>
