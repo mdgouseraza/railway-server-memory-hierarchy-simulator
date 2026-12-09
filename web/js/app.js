@@ -88,13 +88,51 @@ function form(fields, onSubmit, btnLabel = "Run simulation", after) {
     $("#runbtn", wrap).disabled = true;
     try {
       const html = await onSubmit(body);
+      // Guard: user may have navigated away while the sim was running.
+      if (!out.isConnected) return;
       out.innerHTML = html;
-      if (after) setTimeout(() => after(body), 0);
-    } catch (e) { out.innerHTML = stateBox(e.message, true); }
-    st.textContent = "";
+      if (after) setTimeout(() => { if (out.isConnected) after(body); }, 0);
+    } catch (e) {
+      if (out.isConnected) out.innerHTML = stateBox(e.message, true);
+    }
+    if (st.isConnected) st.textContent = "";
     $("#runbtn", wrap).disabled = false;
   };
   return wrap;
+}
+
+/* ---------- engineering diagrams (illustrative; numbers are real) ---------- */
+
+function flowDiagram(stages) {
+  // stages: [{title, sub, hot?, cls?}]
+  return `<div class="flow">${stages.map((s, i) => `
+    ${i ? `<div class="arrow">›</div>` : ""}
+    <div class="node${s.hot ? " hot" : ""}">
+      <div class="n-title">${esc(s.title)}</div>
+      <div class="n-sub">${esc(s.sub)}</div>
+    </div>`).join("")}</div>`;
+}
+
+function bitfield32(hex) {
+  // hex like "0x44106000" -> 32 cells: 1 sign | 8 exp | 23 frac
+  const bits = parseInt(hex.slice(2), 16).toString(2).padStart(32, "0");
+  const cells = [];
+  for (let i = 0; i < 32; i++) {
+    const cls = i === 0 ? "sign" : i < 9 ? "exp" : "frac";
+    cells.push(`<div class="bit ${cls}">${bits[i]}</div>`);
+  }
+  return `<div class="bit-lbl"><span>S</span>${"<span></span>".repeat(7)}<span>E×8</span>${"<span></span>".repeat(22)}<span>F×23</span></div>
+    <div class="bitfield">${cells.join("")}</div>`;
+}
+
+function coreGrid(cores, maxTp) {
+  return `<div class="core-grid">${cores.map(c => `
+    <div class="core-cell">
+      <div class="cid">C${c.core}</div>
+      <div class="csub">${fmtInt(c.accesses)} acc · ${fmtInt(c.cycles)} cyc</div>
+      <div class="cbar"><i style="width:${Math.round(c.throughput / maxTp * 100)}%"></i></div>
+      <div class="csub" style="margin-top:6px">${c.throughput} acc/cyc</div>
+    </div>`).join("")}</div>`;
 }
 
 /* Last-run results, for chart callbacks. */
@@ -106,22 +144,42 @@ const PAGES = {};
 
 PAGES.dashboard = async root => {
   root.innerHTML = `
+    <div class="hero">
+      <div class="hero-fallback"></div>
+      <canvas id="train-canvas"></canvas>
+      <div class="hero-vignette"></div>
+      <div class="hero-tag">COA PBL · LIVE SIMULATION</div>
+      <div class="hero-content">
+        <div class="hero-kicker">Computer Organization &amp; Architecture</div>
+        <h1 class="hero-title">The memory beneath<br>every <em>railway ticket</em>.</h1>
+        <p class="hero-sub">A cycle-level simulation of the cache hierarchy,
+        virtual memory, IEEE-754 fare arithmetic, I/O &amp; DMA and multicore
+        contention inside an IRCTC-scale booking server — every number
+        computed live by the Python simulator.</p>
+        <div class="hero-cta">
+          <a class="btn" href="#cache" style="text-decoration:none;display:inline-block">Run a simulation</a>
+          <a class="btn secondary" href="#experiments" style="text-decoration:none;display:inline-block">See results</a>
+        </div>
+      </div>
+      <div class="scroll-cue"></div>
+    </div>
     <div class="grid cols-2">
       <div class="card">
         <h3>About this project</h3>
-        <p style="font-size:14px;line-height:1.6">
-        A Computer Organization &amp; Architecture PBL modelling the memory
-        hierarchy of an Indian Railway ticketing server under
-        <b>normal</b> and <b>peak</b> booking loads. Every number on this
-        site is produced live by the Python simulator (<span class="mono">coa_sim</span>)
-        through the API — nothing is hardcoded.</p>
-        <p class="muted" style="font-size:13px">Modules: cache hierarchy (3 mappings,
-        3 replacements, WT/WB), L1→L2→main memory with AMAT, virtual memory +
-        TLB + page faults, IEEE-754 single-precision fare processing,
-        PIO/interrupt/DMA I/O comparison, and a multicore contention model.</p>
+        <p style="font-size:14px;line-height:1.65;color:#c6d0ee">
+        Indian Railways' ticketing platform is one of the world's largest
+        transaction engines. This PBL models its <b>memory subsystem</b>:
+        an L1/L2/main-memory hierarchy, TLB-accelerated address
+        translation, single-precision fare math, programmed/interrupt/DMA
+        I/O, and a multicore contention model — under synthetic
+        <b>normal</b> and <b>peak</b> booking loads derived from an
+        OGD train catalogue (2,810 trains / 4,344 stations).</p>
+        <p class="muted" style="font-size:13px">Nothing on this site is
+        hardcoded — the dashboard calls the same <span class="mono">coa_sim</span>
+        engine as the CLI, through a live FastAPI backend.</p>
       </div>
       <div class="card">
-        <h3>Quick results (stored experiment run)</h3>
+        <h3>Quick results <span class="badge badge-cyan" style="margin-left:8px">live API</span></h3>
         <div id="dashstats">${loading()}</div>
       </div>
     </div>
@@ -177,6 +235,21 @@ PAGES.cache = async root => {
       <div class="note">L1: ${esc(c.mapping)}-mapped, ${fmt(c.associativity)}-way,
         ${fmt(c.num_sets)} sets, ${esc(c.replacement)} / ${esc(c.write_policy)} ·
         ${esc(m.workload.profile)} workload, ${fmtInt(m.workload.num_requests)} requests</div>
+      <div class="card" style="margin-bottom:14px"><h3>Address decomposition — ${esc(c.mapping)} mapping</h3>
+        <div class="bit-lbl">
+          <span style="flex:${Math.max(1, 32 - Math.log2(c.block_size))}">TAG</span>
+          <span style="flex:${c.mapping === "direct" ? 0 : Math.max(1, Math.log2(c.num_sets) - (c.mapping === "fully" ? 99 : 0))}">INDEX</span>
+          <span style="flex:${Math.log2(c.block_size)}">OFFSET</span>
+        </div>
+        <div class="bitfield" style="gap:2px">
+          <div class="bit exp" style="flex:${Math.max(1, 32 - Math.log2(c.block_size))};min-width:40px">tag</div>
+          <div class="bit sign" style="flex:${c.mapping === "fully" ? 0.001 : Math.max(0.001, Math.log2(c.num_sets))};min-width:${c.mapping === "fully" ? 0 : 30}px">${c.mapping === "fully" ? "" : "set"}</div>
+          <div class="bit frac" style="flex:${Math.log2(c.block_size)};min-width:30px">offset</div>
+        </div>
+        <p class="muted" style="font-size:12px;margin:8px 0 0">${fmt(c.num_sets)} sets ·
+        ${fmt(c.associativity)}-way · block ${fmt(c.block_size)} B — the same split the
+        simulator applies to every address.</p>
+      </div>
       ${metricGrid([
         ["L1 hit ratio", pct(l1.hit_ratio)], ["L1 misses", fmtInt(l1.misses)],
         ["L1 hits", fmtInt(l1.hits)], ["AMAT", fmt(m.amat_cycles) + " cyc"],
@@ -218,6 +291,18 @@ PAGES.hierarchy = async root => {
         ["Dirty writebacks L1", fmtInt(l1.dirty_writebacks)],
         ["Dirty writebacks L2", fmtInt(l2.dirty_writebacks)],
       ])}
+      <div class="card" style="margin-top:16px"><h3>Access path — illustrative flow, live counts</h3>
+        ${flowDiagram([
+          { title: "CPU request", sub: fmtInt(m.total_accesses) + " accesses" },
+          { title: "L1 cache", sub: pct(l1.hit_ratio) + " hit · " + fmtInt(l1.cycles) + " cyc", hot: l1.hit_ratio > 0.5 },
+          { title: "L2 cache", sub: pct(l2.hit_ratio) + " hit · " + fmtInt(l2.cycles) + " cyc" },
+          { title: "Main memory", sub: fmtInt(m.main_memory_accesses) + " accesses" },
+        ])}
+        <p class="muted" style="font-size:12px;margin:8px 0 0">Animated dashes show the
+        conceptual request flow; all numbers are the live simulation result.
+        AMAT = h₁·c₁ + (1−h₁)·[h₂·c₂ + (1−h₂)·c<sub>mem</sub>] =
+        <b>${fmt(m.amat_cycles)}</b> cycles.</p>
+      </div>
       <div class="grid cols-2 section-gap">
         <div class="card"><h3>Hit ratios per level</h3><div class="chart-box"><canvas id="ch_hier"></canvas></div></div>
         <div class="card"><h3>Level detail</h3>${table(
@@ -260,6 +345,18 @@ PAGES.vm = async root => {
         ["Avg translation", fmt(m.avg_translation_cycles) + " cyc"],
         ["VM cycles", fmtInt(m.vm_cycles)],
       ])}
+      <div class="card" style="margin-top:16px"><h3>Translation pipeline — live outcome counts</h3>
+        ${flowDiagram([
+          { title: "Virtual address", sub: fmtInt(m.total_accesses) + " lookups" },
+          { title: "TLB", sub: pct(m.tlb_hit_rate) + " hit · " + fmtInt(m.tlb_hits) + " hits" },
+          { title: "Page table", sub: fmtInt(m.tlb_misses) + " walks" },
+          { title: "Physical frame", sub: fmtInt(m.page_faults) + " faults · " + fmtInt(m.page_replacements) + " repl." },
+        ])}
+        <p class="muted" style="font-size:12px;margin:8px 0 0">TLB hit skips the
+        page-table walk; a page fault adds the configured disk penalty
+        (default 100,000 cycles) — which is why the fault <i>rate</i>, not
+        TLB size, dominates translation cost.</p>
+      </div>
       <div class="grid cols-2 section-gap">
         <div class="card"><h3>Translation outcomes</h3><div class="chart-box"><canvas id="ch_vm"></canvas></div></div>
         <div class="card"><h3>TLB / faults</h3>${table(
@@ -295,6 +392,12 @@ PAGES.fees = async root => {
     return `
       <div class="note">paid(f32) = <b>₹${fmt(s.paid)}</b> · paid(f64) = ₹${fmt(ref.paid)}
         · |Δ| = ₹${r.abs_error_paid.toExponential(3)} · f32 bits: <span class="mono">${esc(r.paid_f32_hex)}</span></div>
+      <div class="card" style="margin-bottom:14px"><h3>IEEE-754 binary32 layout — paid amount</h3>
+        ${bitfield32(r.paid_f32_hex)}
+        <p class="muted" style="font-size:12px;margin:8px 0 0">Sign (1b) · Exponent (8b,
+        bias 127) · Fraction (23b). This is the exact bit pattern the simulator
+        produced via <span class="mono">struct.pack("&gt;f")</span>.</p>
+      </div>
       ${table(["Step", "binary32 value", "binary64 reference"],
         [["Base fare", fmt(s.base_fare), fmt(body.base_fare)],
          ["Tatkal surcharge", fmt(s.tatkal_surcharge), "—"],
@@ -357,6 +460,17 @@ PAGES.io = async root => {
         ["CPU cycles saved by IRQ", fmtInt(m.cpu_cycles_saved_by_irq.cpu_cycles)],
         ["Transfer", fmtInt(m.transfer_bytes) + " B"],
         ["DMA mode", m.dma_mode]])}
+      <div class="card" style="margin-top:16px"><h3>Data-path comparison — illustrative</h3>
+        ${flowDiagram([
+          { title: "Programmed I/O", sub: fmtInt(m.programmed_io.cpu_cycles) + " CPU cyc — CPU moves every byte" },
+          { title: "Interrupt I/O", sub: fmtInt(m.interrupt_io.cpu_cycles) + " CPU cyc — handler per block" },
+          { title: "DMA burst", sub: fmtInt(m.dma_burst.cpu_cycles) + " CPU cyc — bus granted in bursts", hot: true },
+          { title: "DMA cycle-steal", sub: fmtInt(m.dma_cycle_stealing.cpu_cycles) + " CPU cyc — steals bus cycles" },
+        ])}
+        <p class="muted" style="font-size:12px;margin:8px 0 0">Arrows are conceptual;
+        cycle counts are the live timing-model output. DMA here is a
+        <b>timing model</b>, not physical DMA hardware.</p>
+      </div>
       <div class="grid cols-2 section-gap">
         <div class="card"><h3>CPU cycles per approach</h3><div class="chart-box"><canvas id="ch_io"></canvas></div></div>
         <div class="card"><h3>Detail</h3>${table(
@@ -398,6 +512,13 @@ PAGES.parallel = async root => {
         ["L2 hit ratio", pct(m.l2_hit_ratio)],
         ["Total accesses", fmtInt(m.total_accesses)],
         ["Total cycles", fmtInt(m.total_cycles)]])}
+      <div class="card" style="margin-top:16px"><h3>Cores sharing one L2 — live per-core throughput</h3>
+        ${coreGrid(m.per_core, Math.max(...m.per_core.map(c => c.throughput)))}
+        <p class="muted" style="font-size:12px;margin:10px 0 0">Bar length ∝ throughput.
+        Speedup vs single core: <b>${fmt(m.speedup_vs_single_core)}×</b> —
+        values below 1× are real: shared-L2 contention can make multicore
+        <i>slower</i>. This is a contention model, not cache coherence.</p>
+      </div>
       <div class="grid cols-2 section-gap">
         <div class="card"><h3>Per-core throughput</h3><div class="chart-box"><canvas id="ch_par"></canvas></div></div>
         <div class="card"><h3>Per-core detail</h3>${table(
@@ -501,15 +622,15 @@ PAGES.hardware = async root => {
 /* ---------- router ---------- */
 
 const TITLES = {
-  dashboard: ["Dashboard", "Project overview and quick results"],
-  cache: ["Cache Memory Simulator", "Configure and run the cache hierarchy live"],
-  hierarchy: ["Memory Hierarchy", "L1 → L2 → main memory with AMAT"],
-  vm: ["Virtual Memory", "Address translation, TLB and page faults"],
-  fees: ["IEEE 754 Fee Processing", "Single-precision fare/GST/Tatkal/refund"],
-  io: ["I/O & DMA", "Programmed I/O vs interrupt I/O vs DMA"],
-  parallel: ["Parallel Booking Simulation", "Multicore contention model"],
-  experiments: ["Experiments & Results", "Normal vs peak datasets and charts"],
-  hardware: ["Hardware Demonstrations", "CircuitVerse + LC-3 evidence"],
+  dashboard: ["Dashboard", "Project overview and quick results", "Live simulation"],
+  cache: ["Cache Memory Simulator", "Configure and run the cache hierarchy live", "Module 01 · Caches"],
+  hierarchy: ["Memory Hierarchy", "L1 → L2 → main memory with AMAT", "Module 02 · Hierarchy"],
+  vm: ["Virtual Memory", "Address translation, TLB and page faults", "Module 03 · Virtual Memory"],
+  fees: ["IEEE 754 Fee Processing", "Single-precision fare/GST/Tatkal/refund", "Module 04 · Arithmetic"],
+  io: ["I/O & DMA", "Programmed I/O vs interrupt I/O vs DMA", "Module 05 · Interfacing"],
+  parallel: ["Parallel Booking Simulation", "Multicore contention model", "Module 06 · Concurrency"],
+  experiments: ["Experiments & Results", "Normal vs peak datasets and charts", "Research output"],
+  hardware: ["Hardware Demonstrations", "CircuitVerse + LC-3 evidence", "Physical layer"],
 };
 
 async function route() {
@@ -519,6 +640,7 @@ async function route() {
     a.classList.toggle("active", a.dataset.page === key));
   $("#page-title").textContent = TITLES[key][0];
   $("#page-sub").textContent = TITLES[key][1];
+  $("#page-kicker").textContent = TITLES[key][2];
   const root = $("#page");
   root.innerHTML = loading();
   try { await PAGES[key](root); }

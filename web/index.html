@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Railway Memory System Simulator — COA PBL</title>
+<meta name="description" content="Simulation and Evaluation of Cache-Memory Hierarchy and Interfacing for Indian Rail Ticketing Servers — live COA PBL demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
@@ -11,8 +15,8 @@
 <div class="layout">
   <aside class="sidebar">
     <div class="brand">
-      <div class="brand-title">RAILWAY MEMORY<br>SYSTEM SIMULATOR</div>
-      <div class="brand-sub">COA PBL · Indian Rail Ticketing Servers</div>
+      <div class="brand-title">RAIL MEMORY<br>SYSTEM SIM</div>
+      <div class="brand-sub">COA PBL · IR Ticketing Servers</div>
     </div>
     <nav id="nav">
       <a href="#dashboard" data-page="dashboard" class="active">Dashboard</a>
@@ -27,17 +31,20 @@
     </nav>
     <div class="sidebar-foot">
       <span id="api-status" class="badge badge-warn">API: …</span>
+      <div class="brand-sub" style="margin-top:8px">v1.0 · seed 42</div>
     </div>
   </aside>
 
   <main class="content">
     <header class="page-head">
+      <span class="kicker" id="page-kicker">COA PBL</span>
       <h1 id="page-title">Dashboard</h1>
       <p id="page-sub" class="muted"></p>
     </header>
     <div id="page" class="page"></div>
   </main>
 </div>
-<script src="js/app.js"></script>
+<script src="js/app.js?v=3"></script>
+<script type="module" src="js/train.js?v=3"></script>
 </body>
 </html>
