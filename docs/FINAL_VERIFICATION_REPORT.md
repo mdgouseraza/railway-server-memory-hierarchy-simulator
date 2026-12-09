@@ -24,7 +24,9 @@ PENDING USER ACTION · NOT IMPLEMENTED
 | CircuitVerse FP adder block | **VERIFIED in browser** | imported + smoke test passes (EXP_DIFF=253, FRAC_SUM=9, SIGN=1) |
 | CircuitVerse DMA controller FSM | **VERIFIED in browser** | imported + FSM cycle IDLE→REQ→XFER→DONE→IDLE observed live |
 | LC-3 assembly programs (tag comparator, DMA control) | **VERIFIED via lc3tools** | assembled 0 errors + executed in lc3sim; outputs `2`/`3`/`N` and `D` confirmed — see `docs/cpulator/README.md`. CPUlator itself still unsupported (no LC-3) |
-| Final PBL report (≤12 pp) | PENDING USER ACTION | needs team names/roles/% contributions |
+| Web dashboard + FastAPI backend | **VERIFIED live** | `web/` SPA + `backend/main.py`; all 9 sections render real API data; deployed at https://coa-black.vercel.app |
+| Vercel deployment (frontend + serverless API) | **VERIFIED live** | production URL serving UI + `/api/*` (health, cache, io POSTs verified); auto-deploys from `main` — see `docs/DEPLOYMENT.md` |
+| Final PBL report (≤12 pp) | IMPLEMENTED — PENDING TEAM DATA | `docs/report/COA_PBL_Report.md` written with real results; contribution table left pending (no invented names) |
 | CircuitVerse share URLs | **VERIFIED** | all 3 projects published Public and pages confirmed — see §4 |
 
 ## 2. Test results (actual, this run)
@@ -113,6 +115,31 @@ Circuit canvas evidence: `docs/circuitverse/evidence/fp_adder_circuit.png`,
 - ~~CircuitVerse projects not yet published~~ — resolved; all three
   published Public (see §4).
 - Railway data is a ~2016 snapshot via an unlicensed GitHub mirror.
+
+## 7b. Web interface & deployment verification (2026-12-09)
+
+- **Audit:** repository had no frontend — pure Python package + docs.
+  Built a static SPA (`web/`: index.html, style.css, js/app.js) plus a
+  thin FastAPI wrapper (`backend/main.py`) that calls `coa_sim`
+  directly; no simulation logic duplicated in JavaScript.
+- **Local:** `uvicorn backend.main:app` serves UI + `/api/*`; every
+  endpoint exercised (GET health/meta/results/dataset/hierarchy; POST
+  cache/vm/fee/fee-quote/io/parallel) — all 200 with correct metrics.
+  UI smoke-tested in browser: dashboard stats, cache run (57.44% L1
+  hit), I/O comparison table, experiments page with 6 charts.
+- **Vercel:** deployed via CLI as `mdgouserazas-projects/coa`,
+  production https://coa-black.vercel.app. Vercel's FastAPI preset uses
+  `pyproject.toml [tool.vercel] entrypoint = "backend.main:app"` with
+  `[project.dependencies]` (requirements.txt is local-only). The app
+  itself mounts `web/` at `/` and `results/` at `/results`, so one
+  serverless function serves UI, API and charts. Verified live:
+  `/` 200, `/api/health` ok, POST `/api/io` and `/api/cache` return
+  identical numbers to local runs. GitHub repo is connected → pushes
+  to `main` auto-deploy.
+- **Caveat:** `vercel_authentication` deployment protection was shown
+  in deploy metadata but public curl/browser access works; if it is
+  re-enabled, disable it under Project → Settings → Deployment
+  Protection for a public demo.
 
 ## 8. Steps requiring user action
 

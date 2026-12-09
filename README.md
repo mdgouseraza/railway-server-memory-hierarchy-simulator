@@ -13,11 +13,14 @@ simulated multicore contention model.
 > This is a computer-architecture teaching model, not a real railway
 > server, CPU, or payment system.
 
+**Live demo:** https://coa-black.vercel.app — dashboard + simulator API
+(Vercel, auto-deploys from `main`). See `docs/DEPLOYMENT.md`.
+
 ## Setup
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt   # matplotlib only
+.venv/bin/pip install -r requirements.txt   # matplotlib + fastapi/uvicorn
 ```
 
 ## Run
@@ -31,6 +34,9 @@ python3 -m venv .venv
 
 # Tests
 .venv/bin/python -m unittest discover -s tests -v
+
+# Web dashboard + API (serves web/ and results/ too)
+.venv/bin/uvicorn backend.main:app --port 8000   # -> http://localhost:8000
 ```
 
 Outputs land in `results/`:
@@ -54,9 +60,10 @@ coa_sim/
   metrics.py       experiment records -> JSON
   experiments.py   experiment runners + matplotlib plots
   cli.py           menu interface          __main__.py   entry point
-tests/test_sim.py  26 unit tests
-docs/              CircuitVerse build guide + generated .csproj projects
-                   + CPUlator LC-3 assembly
+backend/main.py    FastAPI wrapper exposing coa_sim over /api/*
+web/               static dashboard SPA (vanilla JS + Chart.js)
+tests/             39 unit tests
+docs/              report, CircuitVerse + LC-3 evidence, deployment notes
 data/              OGD-derived train catalogue + normal/peak JSONL/CSV
                    booking workloads + schema + manifest + summaries
 tools/             build_csproj.py (CircuitVerse project generator)
@@ -77,6 +84,7 @@ scripts/           build_dataset.py (dataset pipeline entry point)
 | Metrics: hit/miss, AMAT, CPI, cycles, PF rate, TLB rate, DMA savings | `experiments.py` `cache_metrics` + records |
 | Invalid config/address, overflow/underflow handling | `config.py` `ConfigError`, `vm.py` `VMError`, `fee.py` status flags |
 | Menu/command interface | `cli.py` |
+| Web dashboard + live API | `web/` + `backend/main.py` → https://coa-black.vercel.app |
 | CircuitVerse demos | `docs/circuitverse/projects/*.csproj` — **published & verified** on circuitverse.org (URLs in `docs/circuitverse/README.md`) |
 | LC-3 assembly demos | `docs/cpulator/*.s` — **verified in lc3tools/lc3sim** (CPUlator lacks LC-3; see `docs/cpulator/README.md`) |
 

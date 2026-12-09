@@ -1,0 +1,88 @@
+:root{
+  --bg:#f4f6fb; --panel:#ffffff; --ink:#17203a; --muted:#6b7599;
+  --accent:#2456c8; --accent2:#0e9f8a; --warn:#b45309; --bad:#c0392b;
+  --line:#e3e8f2; --radius:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  background:var(--bg);color:var(--ink)}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:250px;flex-shrink:0;background:linear-gradient(180deg,#101a3a,#1b2a55);
+  color:#dfe6ff;padding:22px 14px;position:sticky;top:0;height:100vh;
+  display:flex;flex-direction:column}
+.brand-title{font-weight:800;font-size:15px;line-height:1.25;letter-spacing:.4px}
+.brand-sub{font-size:11px;color:#9fb0e8;margin-top:8px;line-height:1.4}
+#nav{margin-top:24px;display:flex;flex-direction:column;gap:2px;flex:1}
+#nav a{color:#c3cdec;text-decoration:none;padding:9px 12px;border-radius:8px;
+  font-size:14px;transition:background .15s}
+#nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+#nav a.active{background:var(--accent);color:#fff;font-weight:600}
+.sidebar-foot{padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
+.content{flex:1;padding:28px 34px;max-width:1200px}
+.page-head h1{margin:0 0 4px;font-size:24px}
+.muted{color:var(--muted);margin:0 0 20px;font-size:14px}
+
+.grid{display:grid;gap:16px}
+.grid.cols-2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid.cols-4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 20px;box-shadow:0 1px 3px rgba(20,30,70,.05)}
+.card h3{margin:0 0 12px;font-size:15px;color:var(--accent)}
+.card .big{font-size:26px;font-weight:700}
+.card .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+
+.badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:999px;
+  font-weight:600}
+.badge-ok{background:#e2f6ec;color:#137a4b}
+.badge-warn{background:#fdf0dc;color:#9a5b00}
+.badge-bad{background:#fbe4e2;color:#a02c21}
+
+button,.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;
+  padding:9px 18px;font-size:14px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+button.secondary{background:#eef2fb;color:var(--accent)}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);
+  margin:10px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+input,select{width:100%;padding:8px 10px;border:1px solid var(--line);
+  border-radius:8px;font-size:14px;background:#fff}
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.check{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px}
+.check input{width:auto}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+tr:last-child td{border-bottom:0}
+
+.chart-box{position:relative;height:280px;margin-top:8px}
+.img-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.img-grid figure{margin:0;background:#fff;border:1px solid var(--line);
+  border-radius:var(--radius);padding:10px}
+.img-grid img{width:100%;border-radius:6px}
+.img-grid figcaption{font-size:12px;color:var(--muted);margin-top:6px}
+
+.state-msg{padding:26px;text-align:center;color:var(--muted);font-size:14px}
+.state-msg.error{color:var(--bad)}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid #cdd7f5;
+  border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;
+  vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.note{background:#fff8ec;border:1px solid #f3ddb0;color:#7a5410;
+  border-radius:10px;padding:12px 16px;font-size:13px;margin:14px 0}
+.ok{color:var(--accent2);font-weight:600}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.links a{color:var(--accent);text-decoration:none;font-weight:600}
+.links a:hover{text-decoration:underline}
+.section-gap{margin-top:22px}
+
+@media (max-width:860px){
+  .layout{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static}
+  #nav{flex-direction:row;flex-wrap:wrap}
+  .content{padding:18px}
+}

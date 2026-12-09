@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Railway Memory System Simulator — COA PBL</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-title">RAILWAY MEMORY<br>SYSTEM SIMULATOR</div>
+      <div class="brand-sub">COA PBL · Indian Rail Ticketing Servers</div>
+    </div>
+    <nav id="nav">
+      <a href="#dashboard" data-page="dashboard" class="active">Dashboard</a>
+      <a href="#cache" data-page="cache">Cache Simulator</a>
+      <a href="#hierarchy" data-page="hierarchy">Memory Hierarchy</a>
+      <a href="#vm" data-page="vm">Virtual Memory</a>
+      <a href="#fees" data-page="fees">IEEE 754 Fees</a>
+      <a href="#io" data-page="io">I/O &amp; DMA</a>
+      <a href="#parallel" data-page="parallel">Parallel Booking</a>
+      <a href="#experiments" data-page="experiments">Experiments</a>
+      <a href="#hardware" data-page="hardware">Hardware Demos</a>
+    </nav>
+    <div class="sidebar-foot">
+      <span id="api-status" class="badge badge-warn">API: …</span>
+    </div>
+  </aside>
+
+  <main class="content">
+    <header class="page-head">
+      <h1 id="page-title">Dashboard</h1>
+      <p id="page-sub" class="muted"></p>
+    </header>
+    <div id="page" class="page"></div>
+  </main>
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>
