@@ -432,6 +432,18 @@ function init() {
     scene.add(st); stations.push(st); parallax.push({ obj: st, f: 1 });
   }
 
+  // catenary: continuous contact wire (uniform -> correctly static) + masts
+  const wire = new THREE.Mesh(new THREE.BoxGeometry(600, 0.02, 0.02), M.pole);
+  wire.position.set(-160, 1.62, 0); scene.add(wire);
+  for (let i = 0; i < 8; i++) {
+    const sz = i % 2 ? -4.5 : 4.5;
+    const m = new THREE.Group();
+    box(0.12, 2.5, 0.12, M.pole, 0, 0.4, 0, m);
+    box(0.1, 0.1, 5.0, M.pole, 0, 1.5, -Math.sign(sz) * 2.2, m); // arm reaches track
+    m.position.set(-40 - i * 80, -1.6, sz);
+    scene.add(m); parallax.push({ obj: m, f: 1, lim: -520, span: 640 });
+  }
+
   /* --- smoke particles --- */
   const smokeTex = (() => {
     const c = document.createElement("canvas"); c.width = c.height = 64;
@@ -485,8 +497,9 @@ function init() {
     // distant parallax (mountains crawl, stations/trees run with the world)
     for (const p of parallax) {
       p.obj.position.x -= speed * dt * p.f;
-      const lim = p.f < 1 ? -720 : -430;
-      if (p.obj.position.x < lim) p.obj.position.x += p.f < 1 ? 760 : 600;
+      const lim = p.lim ?? (p.f < 1 ? -720 : -430);
+      const span = p.span ?? (p.f < 1 ? 760 : 600);
+      if (p.obj.position.x < lim) p.obj.position.x += span;
     }
     for (let i = 0; i < NT; i++) {
       const tr = trees[i];

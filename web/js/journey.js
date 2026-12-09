@@ -64,7 +64,7 @@
     overlay.hidden = false;
     requestAnimationFrame(() => overlay.classList.add("open"));
     if (("#" + page) !== location.hash) location.hash = page; // app.js renders module
-    trainSpeed(0); // train dwells at the platform
+    // train dwells: speedLoop eases speed -> 0 for a natural station stop
     if (window.__TRAIN_CAM) window.__TRAIN_CAM.set(shot);
     dots.forEach((d, k) => {
       d.classList.toggle("active", k === i - 1);
@@ -77,7 +77,7 @@
     openIdx = -1;
     overlay.classList.remove("open");
     setTimeout(() => { overlay.hidden = true; }, reduced ? 0 : 380);
-    trainSpeed(26); // depart
+    // departure: speedLoop eases back up to cruise — no jump
     if (window.__TRAIN_CAM) window.__TRAIN_CAM.set("side");
     dots.forEach(d => d.classList.remove("active"));
   }
@@ -114,8 +114,10 @@
     const now = performance.now();
     const v = Math.abs(window.scrollY - lastY) / Math.max(1, now - lastT) * 1000;
     lastY = window.scrollY; lastT = now;
-    if (openIdx < 0 && window.__TRAIN_CTRL) {
-      const target = Math.min(70, Math.max(12, 14 + v * 0.06));
+    if (window.__TRAIN_CTRL) {
+      // dwell at stations -> 0; otherwise scroll-velocity target, eased
+      const target = openIdx >= 0 ? 0
+        : Math.min(70, Math.max(12, 14 + v * 0.06));
       const cur = window.__TRAIN_CTRL.speed;
       window.__TRAIN_CTRL.setSpeed(cur + (target - cur) * 0.06);
     }
