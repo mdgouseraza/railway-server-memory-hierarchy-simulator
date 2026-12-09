@@ -1,10 +1,13 @@
 /* ============================================================
-   Railway hero — real-time 3D scene (Three.js, procedural assets).
-   No external models/textures: the train, track, environment and
-   effects are built from primitives — fully licence-clean.
-   Loads only when #train-canvas exists (dashboard hero).
+   Railway hero — real-time 3D scene (Three.js).
+   Primary asset: web/models/train.glb  (built in Blender,
+   see assets/blender/build_train.py — licence-clean, procedural).
+   Fallback: procedural primitive train if the GLB fails.
+   World convention: track runs along X, consist nose points +X,
+   world scrolls -X (train travels +X). Wheel axle = lateral (Z).
    ============================================================ */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import { GLTFLoader } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
 
 const canvas = document.getElementById("train-canvas");
 if (!canvas) { /* not on dashboard — nothing to do */ }
@@ -26,7 +29,7 @@ function init() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = !mobile;               // shadows off on small screens
+  renderer.shadowMap.enabled = !mobile;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
@@ -49,13 +52,13 @@ function init() {
   scene.background = skyTex;
 
   const camera = new THREE.PerspectiveCamera(55, 2, 0.1, 400);
-  const camBase = mobile ? { x: 10, y: 4.6, z: 24 } : { x: 12, y: 5.4, z: 27 };
+  const camBase = mobile ? { x: -2, y: 4.6, z: 30 } : { x: -4, y: 4.8, z: 25 };
   camera.position.set(camBase.x, camBase.y, camBase.z);
-  const lookTarget = new THREE.Vector3(-7, 0.8, -13); // centre of the consist
+  const lookTarget = new THREE.Vector3(-11, 0.9, 0); // centre of the consist
 
   /* --- lights --- */
   scene.add(new THREE.HemisphereLight(0x8fb4ff, 0x1a0f14, 0.75));
-  const sun = new THREE.DirectionalLight(0xffb066, 1.35);       // low dusk sun
+  const sun = new THREE.DirectionalLight(0xffb066, 1.35);
   sun.position.set(-30, 14, -60);
   sun.castShadow = !mobile;
   sun.shadow.mapSize.set(1024, 1024);
@@ -63,7 +66,7 @@ function init() {
   sun.shadow.camera.top = 45; sun.shadow.camera.bottom = -45;
   sun.shadow.camera.far = 160; sun.shadow.bias = -0.0004;
   scene.add(sun);
-  const rim = new THREE.DirectionalLight(0x46d8ff, 0.65);        // cool rim
+  const rim = new THREE.DirectionalLight(0x46d8ff, 0.65);
   rim.position.set(30, 10, -40);
   scene.add(rim);
   scene.add(new THREE.AmbientLight(0x2a3a66, 0.5));
@@ -91,28 +94,27 @@ function init() {
     lampGlow:  new THREE.MeshBasicMaterial({ color: 0xffcf8a }),
   };
 
-  /* --- ground & track bed --- */
+  /* --- ground & track bed — track along X --- */
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), M.ground);
   ground.rotation.x = -Math.PI / 2; ground.position.y = -1.62;
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const bed = new THREE.Mesh(new THREE.BoxGeometry(7, 0.5, 400), M.ballast);
-  bed.position.set(0, -1.35, -120); scene.add(bed);
+  const bed = new THREE.Mesh(new THREE.BoxGeometry(400, 0.5, 7), M.ballast);
+  bed.position.set(-120, -1.35, 0); scene.add(bed);
 
-  /* rails: long boxes, plus scrolling sleeper instances */
-  for (const x of [-0.75, 0.75]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.14, 400), M.rail);
-    rail.position.set(x, -0.72, -120); scene.add(rail);
+  for (const z of [-0.75, 0.75]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(400, 0.14, 0.09), M.rail);
+    rail.position.set(-120, -0.72, z); scene.add(rail);
   }
   const SLEEP_N = mobile ? 40 : 70;
-  const sleeperGeo = new THREE.BoxGeometry(2.6, 0.12, 0.5);
+  const sleeperGeo = new THREE.BoxGeometry(0.5, 0.12, 2.6);
   const sleepers = new THREE.InstancedMesh(sleeperGeo, M.sleeper, SLEEP_N);
   const dummy = new THREE.Object3D();
-  const sleeperZ = [];
+  const sleeperX = [];
   for (let i = 0; i < SLEEP_N; i++) {
-    sleeperZ.push(-i * 4 - (Math.random() * 2));
-    dummy.position.set(0, -0.82, sleeperZ[i]);
+    sleeperX.push(30 - i * 4 - (Math.random() * 2));
+    dummy.position.set(sleeperX[i], -0.82, 0);
     dummy.updateMatrix(); sleepers.setMatrixAt(i, dummy.matrix);
   }
   scene.add(sleepers);
@@ -122,94 +124,145 @@ function init() {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     m.position.set(x, y, z); parent.add(m); return m;
   };
-  const cyl = (rt, rb, h, mat, x, y, z, parent = scene, seg = 20) => {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
-    m.rotation.z = Math.PI / 2; m.position.set(x, y, z); parent.add(m); return m;
+  // cylinder with axle along local Z (lateral): geometry axis stays local Y
+  const wheelMesh = (r, mat, x, y, z, parent, seg = 14) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.12, seg), mat);
+    m.rotation.x = -Math.PI / 2;      // local Y (cyl axis) -> world -Z? see note
+    m.position.set(x, y, z); parent.add(m); return m;
   };
 
-  /* --- TRAIN --- */
-  const train = new THREE.Group();
-  scene.add(train);
-  const WHEEL_R = 0.42, AXLE_Y = -0.85;
-
-  function wheels(parent, xs, z) {
-    for (const x of xs) {
-      const w = cyl(WHEEL_R, WHEEL_R, 0.12, M.wheel, x, AXLE_Y, z, parent, 24);
-      w.rotation.order = "ZYX";
-      // flange hint
-      const flange = cyl(WHEEL_R * 1.06, WHEEL_R * 1.06, 0.05, M.wheel, x + (x > 0 ? 0.05 : -0.05), AXLE_Y, z, parent, 24);
-      flange.rotation.order = "ZYX";
+  /* ================= PROCEDURAL FALLBACK TRAIN (along X, nose +X) ====== */
+  function buildProcedural() {
+    const train = new THREE.Group();
+    const wheels = [];
+    const WHEEL_R = 0.42, AXLE_Y = -0.23;   // group origin at rail top: y offset handled by group pos
+    function wheelset(parent, xs, z) {
+      for (const x of xs) for (const zz of [-0.85, 0.85]) {
+        const w = wheelMesh(WHEEL_R, M.wheel, x, AXLE_Y, zz + z * 0, parent);
+        wheels.push(w);
+      }
     }
+    /* locomotive */
+    const loco = new THREE.Group(); train.add(loco);
+    box(7.4, 1.5, 2.5, M.locoBody, 0, 1.45, 0, loco);
+    box(2.0, 1.9, 2.4, M.locoDark, -3.4, 1.65, 0, loco);
+    box(1.9, 0.7, 2.2, M.cream, -3.4, 2.85, 0, loco);
+    box(1.1, 0.9, 2.0, M.winDim, -4.42, 1.9, 0, loco);
+    box(7.6, 0.28, 2.55, M.stripe, 0, 0.68, 0, loco);
+    const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.4, 14), M.locoDark);
+    ch.position.set(3.1, 2.45, 0); loco.add(ch);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), M.cream);
+    dome.position.set(0.6, 2.35, 0); loco.add(dome);
+    box(1.4, 0.5, 2.3, M.locoDark, 3.85, 1.25, 0, loco);
+    const catch_ = box(1.2, 0.7, 2.2, M.wheel, 4.5, 0.55, 0, loco);
+    catch_.rotation.z = -0.5;
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), M.lampGlow);
+    lamp.position.set(4.6, 1.65, 0); loco.add(lamp);
+    wheelset(loco, [-2.6, 0.4, 2.6], 0);
+    /* coaches */
+    [-10.4, -17.4, -24.4].forEach((cx, i) => {
+      const c = new THREE.Group(); train.add(c); c.position.x = cx;
+      const bodyMat = i % 2 ? M.coach : M.coach2;
+      box(6.4, 1.9, 2.4, bodyMat, 0, 1.85, 0, c);
+      box(6.5, 0.28, 2.45, M.roof, 0, 2.62, 0, c);
+      box(6.6, 0.22, 2.5, M.stripe, 0, 0.93, 0, c);
+      const winMat = i === 1 ? M.winDim : M.win;
+      for (let wx = -2.7; wx <= 2.7; wx += 0.9)
+        box(0.62, 0.55, 0.06, winMat, wx, 1.85, 1.22, c);
+      box(0.5, 1.3, 0.05, M.winDim, 3.15, 1.6, 0, c);
+      wheelset(c, [-2.2, 2.2], 0);
+    });
+    const tail = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xff3b4d }));
+    tail.position.set(-27.7, 1.6, 0); train.add(tail);
+    train.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    return { group: train, wheels, mode: "procedural" };
   }
 
-  /* Locomotive — hood + cab + chimney + cowcatcher */
-  const loco = new THREE.Group(); train.add(loco);
-  box(7.4, 1.5, 2.5, M.locoBody, 0, 0.15, -1, loco);            // hood+body
-  box(2.0, 1.9, 2.4, M.locoDark, -3.4, 0.35, -1, loco);        // cab
-  box(1.9, 0.7, 2.2, M.cream, -3.4, 1.55, -1, loco);           // cab roof band
-  box(1.1, 0.9, 2.0, M.winDim, -4.42, 0.6, -1, loco);          // cab front window
-  box(7.6, 0.28, 2.55, M.stripe, 0, -0.42, -1, loco);          // amber waist stripe
-  cyl(0.22, 0.3, 1.4, M.locoDark, 3.1, 1.15, -1, loco);        // chimney
-  cyl(0.16, 0.16, 0.2, M.wheel, 3.1, 1.95, -1, loco);          // chimney cap
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), M.cream);
-  dome.position.set(0.6, 1.05, -1); loco.add(dome);            // sandbox dome
-  box(1.4, 0.5, 2.3, M.locoDark, 3.85, -0.35, -1, loco);       // nose taper block
-  const catch_ = box(1.2, 0.7, 2.2, M.wheel, 4.5, -0.75, -1, loco);
-  catch_.rotation.z = -0.5;                                    // cowcatcher
-  // headlight
-  const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), M.lampGlow);
-  lamp.position.set(4.6, 0.35, -1); loco.add(lamp);
-  const head = new THREE.SpotLight(0xffd9a0, 60, 60, 0.5, 0.5, 1.6);
-  head.position.set(4.6, 0.4, -1);
-  head.castShadow = false;
-  const headTarget = new THREE.Object3D(); headTarget.position.set(30, -2, -40);
-  loco.add(head, headTarget); head.target = headTarget;
-  // headlight glow sprite (additive halo)
-  const glowTex = (() => {
-    const c = document.createElement("canvas"); c.width = c.height = 128;
-    const x = c.getContext("2d");
-    const r = x.createRadialGradient(64, 64, 2, 64, 64, 62);
-    r.addColorStop(0, "rgba(255,220,160,1)"); r.addColorStop(.35, "rgba(255,180,90,.45)");
-    r.addColorStop(1, "rgba(255,150,50,0)");
-    x.fillStyle = r; x.fillRect(0, 0, 128, 128);
-    return new THREE.CanvasTexture(c);
-  })();
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false,
-    transparent: true, opacity: .9 }));
-  glow.scale.setScalar(2.4); glow.position.set(4.75, 0.4, -1); loco.add(glow);
-  wheels(loco, [-2.6, 0.4, 2.6], -1);
-  // side rods
-  for (const s of [-1.28, 1.28]) {
-    const rod = box(5.4, 0.12, 0.1, M.wheel, 0, AXLE_Y + WHEEL_R * 0.5, s - 1, loco);
+  /* ================= ACTIVE TRAIN (GLB preferred) ======================= */
+  const trainBox = new THREE.Group();   // positioned/scaled consist
+  scene.add(trainBox);
+  const state = { wheels: [], mode: "loading", group: null,
+                  baseY: 0.65, anchors: {} };
+
+  function placeTrain(root) {
+    // consist along X, nose +X. Model GLB: nose at +Z (glTF) -> rotY 90deg -> +X.
+    root.rotation.y = Math.PI / 2;
+    root.updateMatrixWorld(true);
+    const bb1 = new THREE.Box3().setFromObject(root);
+    const size = bb1.getSize(new THREE.Vector3());
+    const s = 31 / Math.max(size.x, size.z);   // normalise consist length ~31 u
+    root.scale.setScalar(s);
+    trainBox.add(root);
+    scene.updateMatrixWorld(true);
+    const bb2 = new THREE.Box3().setFromObject(root);   // model subtree only
+    const c = bb2.getCenter(new THREE.Vector3());
+    state.baseY = -0.65 - bb2.min.y;           // wheel bottoms on rail top
+    trainBox.position.set(-11 - c.x, state.baseY, -c.z);
   }
 
-  /* Coaches — 3 passenger coaches behind loco */
-  const coachXs = [-10.4, -17.4, -24.4];
-  coachXs.forEach((cx, i) => {
-    const c = new THREE.Group(); train.add(c);
-    const bodyMat = i % 2 ? M.coach : M.coach2;
-    box(6.4, 1.9, 2.4, bodyMat, 0, 0.25, 0, c);                 // body
-    box(6.5, 0.28, 2.45, M.roof, 0, 1.32, 0, c);                // roof
-    box(6.6, 0.22, 2.5, M.stripe, 0, -0.35, 0, c);              // stripe
-    // window strip (emissive)
-    const winMat = i === 1 ? M.winDim : M.win;
-    for (let wx = -2.7; wx <= 2.7; wx += 0.9)
-      box(0.62, 0.55, 0.06, winMat, wx, 0.55, 1.22, c);
-    box(0.5, 1.3, 0.05, M.winDim, 3.15, 0.3, 0, c);             // door
-    wheels(c, [-2.2, 2.2], 0);
-    c.position.x = cx;
+  function activate(root, wheels, mode, anchors) {
+    if (state.group) trainBox.remove(state.group);
+    state.group = root; state.wheels = wheels; state.mode = mode;
+    state.anchors = anchors || {};
+    // headlight: spot + glow at anchor (world space, static — bob is tiny)
+    if (anchors && anchors.headlight) {
+      const p = anchors.headlight.getWorldPosition(new THREE.Vector3());
+      const head = new THREE.SpotLight(0xffd9a0, 60, 60, 0.5, 0.5, 1.6);
+      head.position.copy(p);
+      const tgt = new THREE.Object3D(); tgt.position.set(p.x + 30, p.y - 2, p.z);
+      scene.add(head, tgt); head.target = tgt;
+      const glowTex = (() => {
+        const c = document.createElement("canvas"); c.width = c.height = 128;
+        const x = c.getContext("2d");
+        const r = x.createRadialGradient(64, 64, 2, 64, 64, 62);
+        r.addColorStop(0, "rgba(255,220,160,1)"); r.addColorStop(.35, "rgba(255,180,90,.45)");
+        r.addColorStop(1, "rgba(255,150,50,0)");
+        x.fillStyle = r; x.fillRect(0, 0, 128, 128);
+        return new THREE.CanvasTexture(c);
+      })();
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false,
+        transparent: true, opacity: .9 }));
+      glow.scale.setScalar(2.4); glow.position.copy(p); scene.add(glow);
+      state.headFx = [head, tgt, glow];
+    }
+    if (anchors && anchors.taillight) {
+      const p = anchors.taillight.getWorldPosition(new THREE.Vector3());
+      const tl = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8),
+        new THREE.MeshBasicMaterial({ color: 0xff3b4d }));
+      tl.position.copy(p); scene.add(tl);
+      state.tailFx = tl;
+    }
+    if (!mobile) root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  }
+
+  // procedural fallback — visible immediately, replaced if GLB arrives
+  const proc = buildProcedural();
+  proc.group.position.set(0, 0, 0);         // consist already centred ~x=-11, nose +X
+  state.group = proc.group; state.wheels = proc.wheels; state.mode = "procedural";
+  state.baseY = 0;                          // wheel bottoms already sit at rail top
+  trainBox.add(proc.group);
+  scene.updateMatrixWorld(true);
+
+  new GLTFLoader().load("models/train.glb", gltf => {
+    const model = gltf.scene;
+    const wheels = [];
+    const anchors = {};
+    model.traverse(o => {
+      if (o.isMesh && o.name.startsWith("Wheel_")) wheels.push(o);
+      if (o.name === "Headlight" || o.name === "Chimney" || o.name === "TailLight")
+        anchors[o.name.toLowerCase()] = o;
+    });
+    placeTrain(model);
+    activate(model, wheels, "glb", anchors);
+    window.__TRAIN_INFO = { mode: "glb", wheels: wheels.length };
+  }, undefined, err => {
+    console.warn("[train] GLB load failed, using procedural fallback:", err);
+    window.__TRAIN_INFO = { mode: "procedural", wheels: proc.wheels.length };
   });
 
-  /* red tail light on last coach */
-  const tail = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8),
-    new THREE.MeshBasicMaterial({ color: 0xff3b4d }));
-  tail.position.set(-24.4 - 3.3, 0.3, 0); train.add(tail);
-
-  /* shadows: everything on the train casts onto the ground */
-  if (!mobile) train.traverse(o => { if (o.isMesh) o.castShadow = true; });
-
-  /* --- environment: light poles with glowing lamps --- */
+  /* --- environment: light poles --- */
   const poles = [];
   for (let i = 0; i < (mobile ? 4 : 7); i++) {
     const p = new THREE.Group();
@@ -219,11 +272,11 @@ function init() {
     lampMesh.position.set(-1.4, 5.7, 0); p.add(lampMesh);
     const pl = new THREE.PointLight(0xffb066, 8, 26, 2);
     pl.position.set(-1.4, 5.5, 0); p.add(pl);
-    p.position.set(i % 2 ? -7.5 : 7.5, -1.6, -30 - i * 22);
+    p.position.set(-30 - i * 22, -1.6, i % 2 ? -7.5 : 7.5);
     scene.add(p); poles.push(p);
   }
 
-  /* --- smoke particles (canvas sprite) --- */
+  /* --- smoke particles --- */
   const smokeTex = (() => {
     const c = document.createElement("canvas"); c.width = c.height = 64;
     const x = c.getContext("2d");
@@ -242,70 +295,72 @@ function init() {
     depthWrite: false, color: 0xaab4cc, sizeAttenuation: true }));
   scene.add(smoke);
   let smokeIdx = 0, smokeT = 0;
-  const CHIM = new THREE.Vector3(3.1, 2.2, -1);
+  const chimV = new THREE.Vector3(4.1, 2.5, 0);   // procedural chimney (local)
+  const chimWorld = new THREE.Vector3();
 
   /* --- animation --- */
   let t = 0, raf;
   const clock = new THREE.Clock();
-  const wheelList = [];
-  loco.traverse(o => { if (o.geometry && o.geometry.type === "CylinderGeometry") wheelList.push(o); });
-  train.traverse(o => { if (o.geometry && o.geometry.type === "CylinderGeometry" && o.material === M.wheel) wheelList.push(o); });
+  const WHEEL_R = 0.42;
 
   function frame() {
     const dt = Math.min(clock.getDelta(), 0.05); t += dt;
-    const speed = 26; // world scroll speed u/s
+    const speed = 26; // world scroll speed u/s (+X travel => scroll -X)
 
-    // sleepers scroll toward camera and wrap
     for (let i = 0; i < SLEEP_N; i++) {
-      sleeperZ[i] += speed * dt;
-      if (sleeperZ[i] > 30) sleeperZ[i] -= SLEEP_N * 4;
-      dummy.position.set(0, -0.82, sleeperZ[i]);
+      sleeperX[i] -= speed * dt;
+      if (sleeperX[i] < -140) sleeperX[i] += SLEEP_N * 4;
+      dummy.position.set(sleeperX[i], -0.82, 0);
       dummy.updateMatrix(); sleepers.setMatrixAt(i, dummy.matrix);
     }
     sleepers.instanceMatrix.needsUpdate = true;
 
-    // poles drift past
     for (const p of poles) {
-      p.position.z += speed * dt;
-      if (p.position.z > 25) p.position.z -= (mobile ? 4 : 7) * 22;
+      p.position.x -= speed * dt;
+      if (p.position.x < -190) p.position.x += (mobile ? 4 : 7) * 22;
     }
 
-    // wheels spin (world moves, train effectively advances)
+    // wheels roll forward (+X travel). rotateY = spin about cylinder axis.
     const wr = speed * dt / WHEEL_R;
-    for (const w of wheelList) w.rotation.x += wr;
+    for (const w of state.wheels) w.rotateY(wr);
 
-    // gentle train bob + sway (baseline lift keeps wheels on the rail)
-    train.position.y = 0.62 + Math.sin(t * 2.1) * 0.02;
-    train.rotation.z = Math.sin(t * 1.4) * 0.004;
+    // gentle bob + sway on top of the rail-seated baseline
+    trainBox.position.y = state.baseY + Math.sin(t * 2.1) * 0.02;
+    trainBox.rotation.z = Math.sin(t * 1.4) * 0.004;
 
     // entrance: subtle scale-in over the first ~1.2 s
     const k = Math.min(1, t / 1.2);
     const e = 1 - Math.pow(1 - k, 3);
-    train.scale.setScalar(0.82 + 0.18 * e);
+    trainBox.scale.setScalar(0.82 + 0.18 * e);
 
-    // camera drift + mouse parallax
     const mx = (mouse.x || 0), my = (mouse.y || 0);
     camera.position.x += ((camBase.x + mx * 1.8) - camera.position.x) * 0.03;
     camera.position.y += ((camBase.y + my * 1.0) - camera.position.y) * 0.03;
     camera.lookAt(lookTarget);
 
-    // smoke
+    // smoke from chimney anchor
     smokeT += dt;
-    if (smokeT > 0.09) {
+    const chimActive = state.anchors.chimney || state.group === proc.group;
+    if (smokeT > 0.09 && chimActive) {
       smokeT = 0;
+      if (state.anchors.chimney) {
+        state.anchors.chimney.getWorldPosition(chimWorld);
+      } else {
+        chimWorld.copy(chimV).applyMatrix4(proc.group.matrixWorld);
+      }
       const i3 = smokeIdx * 3;
-      sPos[i3] = CHIM.x + (Math.random() - .5) * .3;
-      sPos[i3 + 1] = CHIM.y;
-      sPos[i3 + 2] = CHIM.z + (Math.random() - .5) * .3;
+      sPos[i3] = chimWorld.x + (Math.random() - .5) * .3;
+      sPos[i3 + 1] = chimWorld.y;
+      sPos[i3 + 2] = chimWorld.z + (Math.random() - .5) * .3;
       sLife[smokeIdx] = 0; smokeIdx = (smokeIdx + 1) % SMOKE_N;
     }
     for (let i = 0; i < SMOKE_N; i++) {
       if (sLife[i] < 1) {
         sLife[i] = Math.min(1, sLife[i] + dt / 2.6);
         const i3 = i * 3;
-        sPos[i3 + 1] += dt * 1.5;
-        sPos[i3] += dt * (0.4 + sLife[i]);
-        sPos[i3 + 2] -= dt * 0.8;
+        sPos[i3] -= dt * 1.2;          // exhaust trails behind (-X) as train advances +X
+        sPos[i3 + 1] += dt * 0.9;
+        sPos[i3 + 2] += dt * 0.4;
         if (sLife[i] >= 1) sPos[i3 + 1] = -999;
       }
     }
@@ -332,19 +387,23 @@ function init() {
 
   if (reduced) { frame(); } else { raf = requestAnimationFrame(frame); }
 
-  // Diagnostic: render once synchronously and read a centre pixel —
-  // proves the scene actually draws (used by QA; harmless in prod).
   window.__TRAIN_SAMPLE = () => {
     renderer.render(scene, camera);
     const gl = renderer.getContext();
     const px = new Uint8Array(4);
     const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
     gl.readPixels(w >> 1, h >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    // world bbox of active consist for alignment QA
+    let bb = null;
+    if (state.group) {
+      const b = new THREE.Box3().setFromObject(state.group);
+      bb = { min: b.min.toArray().map(v => +v.toFixed(2)),
+             max: b.max.toArray().map(v => +v.toFixed(2)) };
+    }
     return { w, h, px: Array.from(px), calls: renderer.info.render.calls,
-             tris: renderer.info.render.triangles };
+             tris: renderer.info.render.triangles, mode: state.mode, bb };
   };
 
-  // pause when hero off-screen
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(en => {
       if (en[0].isIntersecting && !reduced && !raf) raf = requestAnimationFrame(frame);
