@@ -4,15 +4,15 @@
    hash so app.js renders the real simulator module. */
 (function () {
   const STATIONS = [
-    ["dashboard",   "Journey Beginning", "Dashboard & project intro"],
-    ["cache",       "Cache Simulator",   "Module 01 · Cache memory"],
-    ["hierarchy",   "Memory Hierarchy",  "Module 02 · Hierarchy"],
-    ["vm",          "Virtual Memory",    "Module 03 · VM & TLB"],
-    ["fees",        "IEEE 754 Fares",    "Module 04 · Fare arithmetic"],
-    ["io",          "I/O & DMA",         "Module 05 · Interfacing"],
-    ["parallel",    "Parallel Booking",  "Module 06 · Concurrency"],
-    ["experiments", "Experiments",       "Research results"],
-    ["hardware",    "Hardware Demos",    "CircuitVerse + LC-3"],
+    ["dashboard",   "Journey Beginning", "Dashboard & project intro", "wide"],
+    ["cache",       "Cache Simulator",   "Module 01 · Cache memory", "side"],
+    ["hierarchy",   "Memory Hierarchy",  "Module 02 · Hierarchy", "elevated"],
+    ["vm",          "Virtual Memory",    "Module 03 · VM & TLB", "front34"],
+    ["fees",        "IEEE 754 Fares",    "Module 04 · Fare arithmetic", "side"],
+    ["io",          "I/O & DMA",         "Module 05 · Interfacing", "low"],
+    ["parallel",    "Parallel Booking",  "Module 06 · Concurrency", "wheel"],
+    ["experiments", "Experiments",       "Research results", "elevated"],
+    ["hardware",    "Hardware Demos",    "CircuitVerse + LC-3", "platform"],
   ];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -60,11 +60,12 @@
   function openStation(i) {
     if (i === openIdx) return;
     openIdx = i;
-    const [page] = STATIONS[i - 1];
+    const [page, , , shot] = STATIONS[i - 1];
     overlay.hidden = false;
     requestAnimationFrame(() => overlay.classList.add("open"));
     if (("#" + page) !== location.hash) location.hash = page; // app.js renders module
     trainSpeed(0); // train dwells at the platform
+    if (window.__TRAIN_CAM) window.__TRAIN_CAM.set(shot);
     dots.forEach((d, k) => {
       d.classList.toggle("active", k === i - 1);
       d.classList.toggle("done", k < i - 1);
@@ -77,6 +78,7 @@
     overlay.classList.remove("open");
     setTimeout(() => { overlay.hidden = true; }, reduced ? 0 : 380);
     trainSpeed(26); // depart
+    if (window.__TRAIN_CAM) window.__TRAIN_CAM.set("side");
     dots.forEach(d => d.classList.remove("active"));
   }
 
@@ -105,6 +107,18 @@
   // hash changes outside the journey (e.g. classic dashboard links) — ignore;
   // station panels always reflect location.hash via app.js route().
 
-  // idle drift: before the first station, keep the train rolling
-  trainSpeed(26);
+  // scroll-linked speed: the train accelerates with scroll velocity and
+  // settles to a slow crawl when idle; stations override with a full stop.
+  let lastY = window.scrollY, lastT = performance.now();
+  (function speedLoop() {
+    const now = performance.now();
+    const v = Math.abs(window.scrollY - lastY) / Math.max(1, now - lastT) * 1000;
+    lastY = window.scrollY; lastT = now;
+    if (openIdx < 0 && window.__TRAIN_CTRL) {
+      const target = Math.min(70, Math.max(12, 14 + v * 0.06));
+      const cur = window.__TRAIN_CTRL.speed;
+      window.__TRAIN_CTRL.setSpeed(cur + (target - cur) * 0.06);
+    }
+    requestAnimationFrame(speedLoop);
+  })();
 })();

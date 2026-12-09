@@ -56,6 +56,28 @@ function init() {
   camera.position.set(camBase.x, camBase.y, camBase.z);
   const lookTarget = new THREE.Vector3(-11, 0.9, 0); // centre of the consist
 
+  /* cinematic shot presets — journey.js switches these per station */
+  const SHOTS = {
+    wide:      { pos: [-4, 4.8, 25],  look: [-11, 0.9, 0] },
+    low:       { pos: [7, 1.7, 11],   look: [3, 1.1, 0] },
+    front34:   { pos: [15, 3.4, 10],  look: [2, 1.3, 0] },
+    side:      { pos: [-4, 2.7, 14],  look: [-11, 1.0, 0] },
+    wheel:     { pos: [-7, 1.0, 4.5], look: [-9, 0.5, 0] },
+    elevated:  { pos: [-15, 11, 17],  look: [-12, 0, 0] },
+    platform:  { pos: [-5, 1.9, 7.5],  look: [-10, 1.1, 4] },
+    depart:    { pos: [11, 3.6, 13],  look: [-6, 1.2, 0] },
+  };
+  const camGoal = new THREE.Vector3(camBase.x, camBase.y, camBase.z);
+  const lookGoal = lookTarget.clone();
+  window.__TRAIN_CAM = {
+    set(name) {
+      const s = SHOTS[name];
+      if (!s) return;
+      camGoal.fromArray(s.pos); lookGoal.fromArray(s.look);
+    },
+    shots: Object.keys(SHOTS),
+  };
+
   /* --- lights --- */
   scene.add(new THREE.HemisphereLight(0x8fb4ff, 0x1a0f14, 0.75));
   const sun = new THREE.DirectionalLight(0xffb066, 1.35);
@@ -280,10 +302,56 @@ function init() {
     hl.position.set(10.4, 2.7, 0); gltfs[0].scene.add(hl);
     const tl = new THREE.Object3D(); tl.name = "TailLight";
     tl.position.set(REAR_X, 1.6, 0); consist.add(tl);
+    // ---- split merged bogie wheel meshes into per-axle spin pivots ----
+    // Each bogie "wheel" primitive holds 2 axles (wheels+axle, z=+-0.82).
+    // Cluster its triangles by centroid-x sign -> one pivot per axle.
+    const wheelPivots = [];
+    let wheelCand = 0, wheelNoIdx = 0;
+    consist.traverse(o => {
+      if (!o.isMesh || !o.material || o.material.name !== "wheel") return;
+      wheelCand++;
+      const geo = o.geometry, pos = geo.attributes.position;
+      const nrm = geo.attributes.normal;
+      if (!pos) { wheelNoIdx++; return; }
+      // these GLBs are non-indexed: every 3 verts form a triangle
+      const groups = [[], []];
+      const nTri = Math.floor(pos.count / 3);
+      for (let t = 0; t < nTri; t++) {
+        const a = t * 3, b = a + 1, c = a + 2;
+        const cx = (pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3;
+        groups[cx < 0 ? 0 : 1].push(a, b, c);
+      }
+      o.visible = false; // replaced by spinning pivots
+      for (const tris of groups) {
+        if (!tris.length) continue;
+        // centroid of this axle cluster (model-local coords)
+        let sx = 0, cnt = 0;
+        const seen = new Set();
+        for (const i of tris) if (!seen.has(i)) { seen.add(i); sx += pos.getX(i); cnt++; }
+        const axleX = sx / cnt;
+        const vp = [], vn = [];
+        for (const i of tris) {
+          vp.push(pos.getX(i) - axleX, pos.getY(i), pos.getZ(i));
+          vn.push(nrm ? nrm.getX(i) : 0, nrm ? nrm.getY(i) : 0, nrm ? nrm.getZ(i) : 1);
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(vp, 3));
+        g.setAttribute("normal", new THREE.Float32BufferAttribute(vn, 3));
+        const pivot = new THREE.Object3D();
+        pivot.position.set(axleX, 0, 0);
+        const wm = new THREE.Mesh(g, o.material);
+        wm.castShadow = true;
+        pivot.add(wm); o.parent.add(pivot);
+        wheelPivots.push(pivot);
+      }
+    });
+    state.wheelPivots = wheelPivots;
+
     // normalise consist length to ~31 world units; y=0 plane -> rail top
     consist.updateMatrixWorld(true);
     const bb1 = new THREE.Box3().setFromObject(consist);
     consist.scale.setScalar(31 / (bb1.max.x - bb1.min.x));
+    state.wheelRadius = 0.44 * consist.scale.x; // model wheel r=0.44 m -> world units
     trainBox.add(consist);
     scene.updateMatrixWorld(true);
     const bb2 = new THREE.Box3().setFromObject(consist);
@@ -291,7 +359,12 @@ function init() {
     state.baseY = -0.65 - bb2.min.y;
     trainBox.position.set(-11 - c.x, state.baseY, -c.z);
     activate(consist, [], "glb-consist", { headlight: hl, taillight: tl });
-    window.__TRAIN_INFO = { mode: "glb-consist", cars: CARS.length };
+    const matNames = new Set();
+    consist.traverse(o => { if (o.isMesh && o.material) matNames.add(o.material.name); });
+    window.__TRAIN_INFO = { mode: "glb-consist", cars: CARS.length,
+                            wheelPivots: wheelPivots.length,
+                            wheelCand, wheelNoIdx,
+                            mats: [...matNames].slice(0, 40) };
   }).catch(err => {
     console.warn("[train] consist load failed, keeping procedural:", err);
     window.__TRAIN_INFO = { mode: "procedural" };
@@ -429,6 +502,11 @@ function init() {
     // wheels roll forward (+X travel). rotateY = spin about cylinder axis.
     const wr = speed * dt / WHEEL_R;
     for (const w of state.wheels) w.rotateY(wr);
+    // consist wheels: spin each axle pivot about its lateral (Z) axis
+    if (state.wheelPivots) {
+      const wr2 = speed * dt / (state.wheelRadius || 0.15);
+      for (const p of state.wheelPivots) p.rotation.z -= wr2;
+    }
 
     // gentle bob + sway on top of the rail-seated baseline
     trainBox.position.y = state.baseY + Math.sin(t * 2.1) * 0.02;
@@ -440,8 +518,11 @@ function init() {
     trainBox.scale.setScalar(0.82 + 0.18 * e);
 
     const mx = (mouse.x || 0), my = (mouse.y || 0);
-    camera.position.x += ((camBase.x + mx * 1.8) - camera.position.x) * 0.03;
-    camera.position.y += ((camBase.y + my * 1.0) - camera.position.y) * 0.03;
+    // cinematic camera: ease toward the active shot, plus subtle parallax
+    camera.position.x += ((camGoal.x + mx * 1.4) - camera.position.x) * 0.035;
+    camera.position.y += ((camGoal.y + my * 0.9) - camera.position.y) * 0.035;
+    camera.position.z += (camGoal.z - camera.position.z) * 0.035;
+    lookTarget.lerp(lookGoal, 0.045);
     camera.lookAt(lookTarget);
 
     // smoke from chimney anchor
