@@ -33,23 +33,55 @@ function init() {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x0a0f22, 40, 160);
+  scene.fog = new THREE.Fog(0xd9a066, 40, 160);
 
-  /* --- dusk sky gradient (canvas texture) --- */
+  /* --- sky: golden hour (t=0) -> evening (t=1), driven by journey scroll --- */
   const sky = document.createElement("canvas"); sky.width = 4; sky.height = 512;
   const g = sky.getContext("2d");
-  const grad = g.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0.00, "#05070f");
-  grad.addColorStop(0.42, "#101a3d");
-  grad.addColorStop(0.62, "#2a2350");
-  grad.addColorStop(0.74, "#5a2c40");
-  grad.addColorStop(0.82, "#c96a2c");
-  grad.addColorStop(0.90, "#f0a04a");
-  grad.addColorStop(1.00, "#0a0f22");
-  g.fillStyle = grad; g.fillRect(0, 0, 4, 512);
   const skyTex = new THREE.CanvasTexture(sky);
   skyTex.colorSpace = THREE.SRGBColorSpace;
   scene.background = skyTex;
+  const SKY_TOP = [new THREE.Color(0x2e4f8f), new THREE.Color(0x0a1030)];
+  const SKY_MID = [new THREE.Color(0x6a7ab8), new THREE.Color(0x3a2a55)];
+  const SKY_LOW = [new THREE.Color(0xffb35c), new THREE.Color(0xd96a35)];
+  const SKY_HOR = [new THREE.Color(0xffd9a0), new THREE.Color(0x8a4a3a)];
+  const _c1 = new THREE.Color(), _c2 = new THREE.Color();
+  let lastSkyT = -1;
+  function paintSky(t) {
+    const grad = g.createLinearGradient(0, 0, 0, 512);
+    const mix = (a, b, k) => _c1.copy(a).lerp(b, k);
+    grad.addColorStop(0.00, mix(SKY_TOP[0], SKY_TOP[1], t).getStyle());
+    grad.addColorStop(0.42, mix(SKY_MID[0], SKY_MID[1], t).getStyle());
+    grad.addColorStop(0.62, mix(SKY_MID[0], SKY_MID[1], t).getStyle());
+    grad.addColorStop(0.74, mix(SKY_LOW[0], SKY_LOW[1], t).getStyle());
+    grad.addColorStop(0.84, mix(SKY_HOR[0], SKY_HOR[1], t).getStyle());
+    grad.addColorStop(0.92, mix(SKY_HOR[0], SKY_HOR[1], t).getStyle());
+    grad.addColorStop(1.00, mix(SKY_TOP[0], SKY_TOP[1], t * 0.7).getStyle());
+    g.fillStyle = grad; g.fillRect(0, 0, 4, 512);
+    skyTex.needsUpdate = true;
+  }
+  paintSky(0);
+  window.__TRAIN_TIME = { value: 0 };   // journey.js drives 0..1
+
+  /* --- lighting: golden afternoon -> dusk --- */
+  const hemi = new THREE.HemisphereLight(0xffd9a8, 0x4a5a3a, 0.85);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xffd9a0, 1.55);
+  sun.position.set(-30, 14, -60);
+  sun.castShadow = !mobile;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -45; sun.shadow.camera.right = 45;
+  sun.shadow.camera.top = 45; sun.shadow.camera.bottom = -45;
+  sun.shadow.camera.far = 160; sun.shadow.bias = -0.0004;
+  scene.add(sun);
+  const rim = new THREE.DirectionalLight(0x7ab8ff, 0.55);
+  rim.position.set(30, 10, -40);
+  scene.add(rim);
+  const amb = new THREE.AmbientLight(0x504a3a, 0.45);
+  scene.add(amb);
+  const SUN_C = [new THREE.Color(0xffd9a0), new THREE.Color(0xff7a3c)];
+  const HEMI_C = [new THREE.Color(0xffd9a8), new THREE.Color(0x4a3a5a)];
+  const FOG_C = [new THREE.Color(0xe8b878), new THREE.Color(0x3a2a44)];
 
   const camera = new THREE.PerspectiveCamera(55, 2, 0.1, 400);
   const camBase = mobile ? { x: -2, y: 4.6, z: 30 } : { x: -4, y: 4.8, z: 25 };
@@ -66,6 +98,8 @@ function init() {
     elevated:  { pos: [-15, 11, 17],  look: [-12, 0, 0] },
     platform:  { pos: [-5, 1.9, 7.5],  look: [-10, 1.1, 4] },
     depart:    { pos: [11, 3.6, 13],  look: [-6, 1.2, 0] },
+    window:    { pos: [-23.5, 2.1, 5.2], look: [-58, 1.9, -6] },
+    arrive:    { pos: [-7, 1.6, 9.5],  look: [-12, 1.5, 4.5] },
   };
   const camGoal = new THREE.Vector3(camBase.x, camBase.y, camBase.z);
   const lookGoal = lookTarget.clone();
@@ -78,20 +112,7 @@ function init() {
     shots: Object.keys(SHOTS),
   };
 
-  /* --- lights --- */
-  scene.add(new THREE.HemisphereLight(0x8fb4ff, 0x1a0f14, 0.75));
-  const sun = new THREE.DirectionalLight(0xffb066, 1.35);
-  sun.position.set(-30, 14, -60);
-  sun.castShadow = !mobile;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -45; sun.shadow.camera.right = 45;
-  sun.shadow.camera.top = 45; sun.shadow.camera.bottom = -45;
-  sun.shadow.camera.far = 160; sun.shadow.bias = -0.0004;
-  scene.add(sun);
-  const rim = new THREE.DirectionalLight(0x46d8ff, 0.65);
-  rim.position.set(30, 10, -40);
-  scene.add(rim);
-  scene.add(new THREE.AmbientLight(0x2a3a66, 0.5));
+  /* --- lights are created above (golden-hour rig) --- */
 
   /* --- materials --- */
   const M = {
@@ -118,9 +139,12 @@ function init() {
     canopy:    new THREE.MeshStandardMaterial({ color: 0x274b8f, metalness: .5, roughness: .5 }),
     sign:      new THREE.MeshStandardMaterial({ color: 0xffb347, emissive: 0xff9d2e,
                     emissiveIntensity: .6, roughness: .5 }),
-    leaf:      new THREE.MeshStandardMaterial({ color: 0x1d3d24, roughness: 1 }),
-    trunk:     new THREE.MeshStandardMaterial({ color: 0x2a1f16, roughness: 1 }),
-    mtn:       new THREE.MeshStandardMaterial({ color: 0x18203c, roughness: 1 }),
+    leaf:      new THREE.MeshStandardMaterial({ color: 0x3f6b2e, roughness: 1 }),
+    trunk:     new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 1 }),
+    mtn:       new THREE.MeshStandardMaterial({ color: 0x5a5a80, roughness: 1 }),
+    rock:      new THREE.MeshStandardMaterial({ color: 0x8a8578, roughness: 1 }),
+    bush:      new THREE.MeshStandardMaterial({ color: 0x4a7038, roughness: 1 }),
+    signal:    new THREE.MeshStandardMaterial({ color: 0x3a4048, metalness: .5, roughness: .6 }),
   };
 
   /* ground texture — Poly Haven aerial_grass_rock (CC0, 1k jpg) */
@@ -133,11 +157,26 @@ function init() {
   grassRough.wrapS = grassRough.wrapT = THREE.RepeatWrapping;
   grassRough.repeat.set(280, 70);
   M.ground.map = grassMap; M.ground.roughnessMap = grassRough;
-  M.ground.color.set(0x8b9578);   // dusk-tinted grass
+  M.ground.color.set(0x7d8f5e);   // sunlit grass, warmed by golden-hour light
 
-  /* --- ground & track bed — track along X --- */
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1600, 400), M.ground);
-  ground.rotation.x = -Math.PI / 2; ground.position.y = -1.62; ground.position.x = -200;
+  /* --- ground & track bed — track along X; gentle terrain away from corridor --- */
+  const gGeo = new THREE.PlaneGeometry(1600, 400, 96, 24);
+  gGeo.rotateX(-Math.PI / 2);
+  {
+    const pos = gGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i);
+      // flat corridor |z|<7 (track+ballast+platforms); rolling hills beyond
+      const mask = Math.min(1, Math.max(0, (Math.abs(z) - 7) / 14));
+      const h = mask * mask * (1 - mask * 0.3) *
+        (Math.sin(x * 0.045) * 1.6 + Math.sin(z * 0.11 + 1.7) * 1.1 +
+         Math.sin((x * 0.6 + z) * 0.02) * 2.2);
+      pos.setY(i, h);
+    }
+    gGeo.computeVertexNormals();
+  }
+  const ground = new THREE.Mesh(gGeo, M.ground);
+  ground.position.set(-200, -1.62, 0);
   ground.receiveShadow = true;
   scene.add(ground);
 
@@ -416,19 +455,79 @@ function init() {
   dummy.scale.setScalar(1);
   scene.add(trunks, tops);
 
-  // two small stations that drift past (decorative; journey stations come later)
+  // instanced rocks + bushes scattered across the fields (scroll per-instance)
+  const NR = mobile ? 16 : 34, NB = mobile ? 20 : 44;
+  const rocks = new THREE.InstancedMesh(
+    new THREE.DodecahedronGeometry(0.7, 0), M.rock, NR);
+  const bushes = new THREE.InstancedMesh(
+    new THREE.IcosahedronGeometry(0.9, 0), M.bush, NB);
+  const rockData = [], bushData = [];
+  for (let i = 0; i < NR; i++) {
+    const d = { x: -180 + Math.random() * 400,
+      z: (Math.random() < .5 ? -1 : 1) * (9 + Math.random() * 40),
+      s: 0.4 + Math.random() * 1.4, ry: Math.random() * 6,
+      y: -1.5 + Math.random() * 0.4 };
+    rockData.push(d);
+  }
+  for (let i = 0; i < NB; i++) {
+    const d = { x: -180 + Math.random() * 400,
+      z: (Math.random() < .5 ? -1 : 1) * (8 + Math.random() * 34),
+      s: 0.5 + Math.random() * 1.1, ry: Math.random() * 6, y: -0.9 };
+    bushData.push(d);
+  }
+  dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1);
+  scene.add(rocks, bushes);
+
+  // trackside signals (scrolling, like poles)
+  const signals = [];
+  for (let i = 0; i < (mobile ? 3 : 5); i++) {
+    const s = new THREE.Group();
+    box(0.12, 3.4, 0.12, M.signal, 0, 0.2, 0, s);
+    box(0.5, 0.7, 0.3, M.signal, 0, 2.2, 0, s);
+    const lampM = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), M.lampGlow);
+    lampM.position.set(0, 2.35, 0.17); s.add(lampM);
+    s.position.set(-50 - i * 110, -1.6, i % 2 ? -3.2 : 3.2);
+    scene.add(s); signals.push(s); parallax.push({ obj: s, f: 1, lim: -600, span: 640 });
+  }
+
+  // two full stations that drift past (departure + a mid-journey halt)
   const stations = [];
-  for (const sx of [-70, -370]) {
+  const stNames = ["NEW DELHI", "GWALIOR"];
+  for (let si = 0; si < 2; si++) {
+    const sx = si ? -370 : -70;
     const st = new THREE.Group();
-    box(26, 0.55, 3.4, M.platform, 0, -1.3, 4.4, st);
-    for (const px of [-11, -4, 4, 11])
-      box(0.16, 3.6, 0.16, M.pole, px, 0.4, 5.6, st);
-    box(24, 0.2, 3.8, M.canopy, 0, 2.5, 4.5, st);
-    box(5, 1.3, 0.18, M.sign, -8, 1.8, 6.0, st);
-    box(3, 0.12, 0.5, M.trunk, 6, -0.96, 4.4, st);
-    box(0.16, 0.5, 0.16, M.trunk, 5.4, -0.72, 4.4, st);
-    box(0.16, 0.5, 0.16, M.trunk, 6.6, -0.72, 4.4, st);
+    // platform + edge
+    box(30, 0.55, 3.6, M.platform, 0, -1.3, 4.6, st);
+    box(30, 0.1, 0.3, M.rail, 0, -1.02, 2.9, st);
+    // canopy on columns
+    for (const px of [-13, -4.5, 4.5, 13])
+      box(0.18, 3.8, 0.18, M.pole, px, 0.5, 6.0, st);
+    box(28, 0.22, 4.0, M.canopy, 0, 2.6, 4.8, st);
+    // station building behind platform
+    box(10, 3.4, 3.2, M.cream, -14, 0.4, 8.6, st);
+    box(10.6, 0.3, 3.8, M.roof, -14, 2.35, 8.6, st);
+    for (const wx of [-16.6, -14, -11.4])
+      box(1.1, 1.0, 0.08, M.win, wx, 0.9, 7.0, st);
+    box(1.4, 2.0, 0.1, M.winDim, -11.4, 0.1, 7.0, st);
+    // name board on the platform
+    box(6.5, 0.9, 0.15, M.sign, 8, 1.7, 6.2, st);
+    // benches + lamp posts
+    for (const bx of [-6, 2]) {
+      box(2.2, 0.1, 0.5, M.trunk, bx, -0.72, 4.6, st);
+      box(2.2, 0.5, 0.08, M.trunk, bx, -0.35, 4.35, st);
+      box(0.12, 0.5, 0.5, M.trunk, bx - 0.9, -0.95, 4.6, st);
+      box(0.12, 0.5, 0.5, M.trunk, bx + 0.9, -0.95, 4.6, st);
+    }
+    for (const lx of [-10, 6]) {
+      box(0.14, 4.4, 0.14, M.pole, lx, 0.6, 5.4, st);
+      const lampM = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), M.lampGlow);
+      lampM.position.set(lx, 2.9, 5.4); st.add(lampM);
+    }
+    // departure board
+    box(3.4, 1.5, 0.14, M.locoDark, 8, 3.6, 4.4, st);
+    box(3.0, 0.25, 0.05, M.sign, 8, 3.85, 4.33, st);
     st.position.set(sx, -1.6, 0);
+    st.userData.name = stNames[si];
     scene.add(st); stations.push(st); parallax.push({ obj: st, f: 1 });
   }
 
@@ -512,6 +611,28 @@ function init() {
     }
     trunks.instanceMatrix.needsUpdate = tops.instanceMatrix.needsUpdate = true;
 
+    // rocks & bushes scroll with the world, wrapping around
+    for (let i = 0; i < NR; i++) {
+      const d = rockData[i];
+      d.x -= speed * dt;
+      if (d.x < -190) d.x += 400;
+      dummy.position.set(d.x, d.y, d.z);
+      dummy.scale.set(d.s, d.s * 0.6, d.s);
+      dummy.rotation.set(0, d.ry, 0); dummy.updateMatrix();
+      rocks.setMatrixAt(i, dummy.matrix);
+    }
+    for (let i = 0; i < NB; i++) {
+      const d = bushData[i];
+      d.x -= speed * dt;
+      if (d.x < -190) d.x += 400;
+      dummy.position.set(d.x, d.y, d.z);
+      dummy.scale.set(d.s, d.s * 0.55, d.s);
+      dummy.rotation.set(0, d.ry, 0); dummy.updateMatrix();
+      bushes.setMatrixAt(i, dummy.matrix);
+    }
+    rocks.instanceMatrix.needsUpdate = bushes.instanceMatrix.needsUpdate = true;
+    dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1);
+
     // wheels roll forward (+X travel). rotateY = spin about cylinder axis.
     const wr = speed * dt / WHEEL_R;
     for (const w of state.wheels) w.rotateY(wr);
@@ -566,6 +687,21 @@ function init() {
     }
     smokeGeo.attributes.position.needsUpdate = true;
     smoke.material.opacity = reduced ? .25 : .4;
+
+    // golden hour -> evening: repaint sky + relight when progress changes
+    const tod = window.__TRAIN_TIME ? window.__TRAIN_TIME.value : 0;
+    if (Math.abs(tod - lastSkyT) > 0.004) {
+      lastSkyT = tod;
+      paintSky(tod);
+      sun.color.copy(SUN_C[0]).lerp(SUN_C[1], tod);
+      sun.intensity = 1.55 - tod * 0.85;
+      hemi.color.copy(HEMI_C[0]).lerp(HEMI_C[1], tod);
+      hemi.intensity = 0.85 - tod * 0.35;
+      amb.intensity = 0.45 - tod * 0.2;
+      rim.intensity = 0.55 + tod * 0.35;
+      scene.fog.color.copy(FOG_C[0]).lerp(FOG_C[1], tod);
+      renderer.toneMappingExposure = 1.05 - tod * 0.18;
+    }
 
     renderer.render(scene, camera);
     if (!reduced) raf = requestAnimationFrame(frame);

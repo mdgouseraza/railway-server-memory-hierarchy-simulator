@@ -1,18 +1,19 @@
-/* Journey controller — scroll-driven station stops over the 3D scene.
-   Reuses app.js renderers: each station section maps to a dashboard page;
-   opening a station reparents #page into the glass panel and sets the
-   hash so app.js renders the real simulator module. */
+/* ============================================================
+   Journey controller — scroll-driven station stops over the 3D
+   scene. Station UIs are bespoke components in stations.js that
+   call the live coa_sim API directly (no dashboard reparenting).
+   ============================================================ */
 (function () {
   const STATIONS = [
-    ["dashboard",   "Journey Beginning", "Dashboard & project intro", "wide"],
-    ["cache",       "Cache Simulator",   "Module 01 · Cache memory", "side"],
-    ["hierarchy",   "Memory Hierarchy",  "Module 02 · Hierarchy", "elevated"],
-    ["vm",          "Virtual Memory",    "Module 03 · VM & TLB", "front34"],
-    ["fees",        "IEEE 754 Fares",    "Module 04 · Fare arithmetic", "side"],
-    ["io",          "I/O & DMA",         "Module 05 · Interfacing", "low"],
-    ["parallel",    "Parallel Booking",  "Module 06 · Concurrency", "wheel"],
-    ["experiments", "Experiments",       "Research results", "elevated"],
-    ["hardware",    "Hardware Demos",    "CircuitVerse + LC-3", "platform"],
+    ["dashboard",   "Journey Beginning",     "Dashboard & project intro",        "wide"],
+    ["cache",       "Cache Simulator",       "Module 01 · Cache memory",         "side"],
+    ["hierarchy",   "Memory Hierarchy",      "Module 02 · L1/L2/DRAM",           "elevated"],
+    ["vm",          "Virtual Memory",        "Module 03 · VM & TLB",             "window"],
+    ["fees",        "IEEE 754 Fares",        "Module 04 · Fare arithmetic",      "side"],
+    ["io",          "I/O & DMA",             "Module 05 · Interfacing",          "low"],
+    ["parallel",    "Parallel Booking",      "Module 06 · Concurrency",          "wheel"],
+    ["experiments", "Experiments",           "Research results",                 "elevated"],
+    ["hardware",    "Hardware Demos",        "CircuitVerse + LC-3",              "platform"],
   ];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -20,14 +21,16 @@
   const dotsEl = document.getElementById("jn-dots");
   const overlay = document.getElementById("station-overlay");
   const closeBtn = document.getElementById("sp-close");
-  const pageEl = document.getElementById("page");
-  const panelBody = document.getElementById("station-body");
+  const spKicker = document.getElementById("sp-kicker");
+  const spTitle = document.getElementById("sp-title");
+  const spSub = document.getElementById("sp-sub");
+  const spBody = document.getElementById("sp-body");
 
-  // build sections: intro + stations + finale
+  // build station sections + finale
   const frag = document.createDocumentFragment();
-  STATIONS.forEach(([page, name, sub], i) => {
+  STATIONS.forEach(([key, name, sub], i) => {
     const sec = document.createElement("section");
-    sec.className = "jsec"; sec.dataset.station = String(i + 1); sec.dataset.page = page;
+    sec.className = "jsec"; sec.dataset.station = String(i + 1); sec.dataset.page = key;
     sec.innerHTML = `<div class="jsec-card">
       <span class="jsec-tag">STATION ${String(i + 1).padStart(2, "0")} · NEXT STOP</span>
       <h2>${name}</h2><p class="muted">${sub}</p>
@@ -42,10 +45,10 @@
   });
   const finale = document.createElement("section");
   finale.className = "jsec"; finale.dataset.station = "finale";
-  finale.innerHTML = `<div class="jsec-card">
+  finale.innerHTML = `<div class="jsec-card sj-finale" id="sj-finale">
     <span class="jsec-tag">FINAL DESTINATION</span>
     <h2>Journey complete.<br><span class="amber">Thank you for riding.</span></h2>
-    <p class="muted">Every number on this line came from the live COA simulator — cache, hierarchy, VM, IEEE 754 fares, I/O &amp; DMA, parallel booking and the hardware demos. Explore any station again from the dots above, or return to the <a href="index.html" style="color:#ffb347">classic dashboard</a>.</p></div>`;
+    <div id="sj-finale-body"><p class="muted">Loading the final report…</p></div></div>`;
   frag.appendChild(finale);
   scroll.appendChild(frag);
 
@@ -53,19 +56,52 @@
   const dots = [...dotsEl.querySelectorAll(".jn-dot")];
   let openIdx = -1;
 
-  function trainSpeed(v) {
-    if (window.__TRAIN_CTRL) window.__TRAIN_CTRL.setSpeed(v);
-  }
+  /* finale content — real numbers from the stored experiment results */
+  (async () => {
+    const el = document.getElementById("sj-finale-body");
+    try {
+      const r = await fetch("/api/results/summary");
+      if (!r.ok) throw new Error("API " + r.status);
+      const s = await r.json();
+      const pct = n => (n * 100).toFixed(1) + "%";
+      const f = n => Math.round(n).toLocaleString("en-IN");
+      el.innerHTML = `
+        <p class="muted">Nine stations, one line: the memory architecture of a
+        railway ticketing server, simulated end-to-end by <span class="sj-mono">coa_sim</span>.</p>
+        <div class="sj-grid">
+          <div class="sj-stat"><div class="sj-lbl">Normal AMAT</div><div class="sj-big">${f(s.dataset.normal.amat)}</div><div class="sj-sub">cycles / access</div></div>
+          <div class="sj-stat"><div class="sj-lbl">Peak AMAT</div><div class="sj-big">${f(s.dataset.peak.amat)}</div><div class="sj-sub">cycles / access</div></div>
+          <div class="sj-stat"><div class="sj-lbl">Peak TLB hit</div><div class="sj-big">${pct(s.dataset.peak.tlb_hit)}</div><div class="sj-sub">translation</div></div>
+          <div class="sj-stat"><div class="sj-lbl">DMA cycles saved</div><div class="sj-big">${f(s.io.saved)}</div><div class="sj-sub">vs programmed I/O</div></div>
+        </div>
+        <h3>Project credits</h3>
+        <p class="muted" style="font-size:13px">COA PBL — Simulation &amp; Evaluation of
+        Cache-Memory Hierarchy and Interfacing for Indian Rail Ticketing Servers.
+        Python simulator · FastAPI backend · Three.js cinematic frontend ·
+        Rail-Island procedural rolling stock (CC0/MIT) · Poly Haven textures (CC0).
+        CircuitVerse + LC-3 hardware evidence in <span class="sj-mono">docs/</span>.</p>
+        <p class="muted" style="font-size:13px;margin-top:10px">Return to any station
+        with the dots above, or open the <a href="index.html" style="color:#ffb347">classic dashboard</a>.</p>`;
+    } catch (e) {
+      el.innerHTML = `<p class="muted">Finale report unavailable (${esc(e.message)}).</p>`;
+    }
+  })();
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
   function openStation(i) {
     if (i === openIdx) return;
     openIdx = i;
-    const [page, , , shot] = STATIONS[i - 1];
+    const [key, name, sub, shot] = STATIONS[i - 1];
+    spKicker.textContent = `STATION ${String(i).padStart(2, "0")} · ${sub.toUpperCase()}`;
+    spTitle.textContent = name;
+    spSub.textContent = sub;
     overlay.hidden = false;
     requestAnimationFrame(() => overlay.classList.add("open"));
-    if (("#" + page) !== location.hash) location.hash = page; // app.js renders module
-    // train dwells: speedLoop eases speed -> 0 for a natural station stop
+    // bespoke station UI — real API calls, no dashboard reparenting
+    if (window.__STATIONS) window.__STATIONS.render(key, spBody);
     if (window.__TRAIN_CAM) window.__TRAIN_CAM.set(shot);
+    // shareable URL without triggering app.js (it is not loaded here)
+    if (("#" + key) !== location.hash) history.replaceState(null, "", "#" + key);
     dots.forEach((d, k) => {
       d.classList.toggle("active", k === i - 1);
       d.classList.toggle("done", k < i - 1);
@@ -76,10 +112,10 @@
     if (openIdx < 0) return;
     openIdx = -1;
     overlay.classList.remove("open");
-    setTimeout(() => { overlay.hidden = true; }, reduced ? 0 : 380);
-    // departure: speedLoop eases back up to cruise — no jump
-    if (window.__TRAIN_CAM) window.__TRAIN_CAM.set("side");
+    setTimeout(() => { overlay.hidden = true; }, reduced ? 0 : 420);
+    if (window.__TRAIN_CAM) window.__TRAIN_CAM.set("depart");
     dots.forEach(d => d.classList.remove("active"));
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   }
 
   function goTo(i) {
@@ -87,7 +123,16 @@
     sec.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
   }
 
-  // scroll spy: a station opens when its section is centred
+  // hash → station (direct nav / refresh / back-forward)
+  function hashToStation() {
+    const h = location.hash.slice(1);
+    const idx = STATIONS.findIndex(s => s[0] === h);
+    if (idx >= 0) { openIdx = -1; goTo(idx + 1); }
+    else if (!h) goTo(0);
+  }
+  addEventListener("hashchange", hashToStation);
+
+  // scroll spy: station opens when its section is centred
   const io = new IntersectionObserver(entries => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
@@ -101,26 +146,46 @@
   closeBtn.addEventListener("click", () => {
     const next = openIdx + 1;
     closeStation();
-    if (next <= STATIONS.length) setTimeout(() => goTo(next), reduced ? 0 : 420);
+    if (next <= STATIONS.length) setTimeout(() => goTo(next), reduced ? 0 : 450);
   });
 
-  // hash changes outside the journey (e.g. classic dashboard links) — ignore;
-  // station panels always reflect location.hash via app.js route().
+  // Esc closes the panel too
+  addEventListener("keydown", e => {
+    if (e.key === "Escape" && openIdx >= 0) closeStation();
+  });
 
-  // scroll-linked speed: the train accelerates with scroll velocity and
-  // settles to a slow crawl when idle; stations override with a full stop.
+  /* scroll-linked speed + golden-hour → evening progression.
+     Speed follows scroll velocity; stations override with a full stop.
+     __TRAIN_TIME (0→1) drives sky/lighting in train.js. */
+  const TOTAL = sections.length - 1;
   let lastY = window.scrollY, lastT = performance.now();
-  (function speedLoop() {
+  (function loop() {
     const now = performance.now();
     const v = Math.abs(window.scrollY - lastY) / Math.max(1, now - lastT) * 1000;
     lastY = window.scrollY; lastT = now;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    const prog = Math.min(1, Math.max(0, window.scrollY / maxScroll));
     if (window.__TRAIN_CTRL) {
-      // dwell at stations -> 0; otherwise scroll-velocity target, eased
       const target = openIdx >= 0 ? 0
-        : Math.min(70, Math.max(12, 14 + v * 0.06));
+        : Math.min(70, Math.max(10, 14 + v * 0.06));
       const cur = window.__TRAIN_CTRL.speed;
       window.__TRAIN_CTRL.setSpeed(cur + (target - cur) * 0.06);
     }
-    requestAnimationFrame(speedLoop);
+    if (window.__TRAIN_TIME !== undefined) window.__TRAIN_TIME.value = prog;
+    requestAnimationFrame(loop);
   })();
+
+  // api badge
+  (async () => {
+    try {
+      const r = await fetch("/api/health");
+      if (r.ok) {
+        const b = document.getElementById("api-status");
+        if (b) { b.textContent = "API online"; b.className = "badge"; b.style.cssText = "position:fixed;bottom:12px;right:14px;z-index:60;background:rgba(14,159,138,.25);color:#4fd8b8"; }
+      }
+    } catch (_) { /* offline — station UIs will show errors */ }
+  })();
+
+  // restore station from URL hash after layout settles
+  setTimeout(hashToStation, 300);
 })();
