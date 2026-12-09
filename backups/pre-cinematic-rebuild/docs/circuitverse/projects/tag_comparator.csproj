@@ -1,0 +1,1004 @@
+{
+ "name": "COA-PBL Cache Tag Comparator",
+ "timePeriod": 500,
+ "clockEnabled": true,
+ "projectId": "qYE3sd9uOfrXC5reZYwp",
+ "focussedCircuit": 78504930091,
+ "orderedTabs": [
+  78504930091
+ ],
+ "scopes": [
+  {
+   "layout": {
+    "width": 100,
+    "height": 50,
+    "title_x": 50,
+    "title_y": 13,
+    "titleEnabled": true
+   },
+   "verilogMetadata": {},
+   "allNodes": [
+    {
+     "x": 10,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      12
+     ]
+    },
+    {
+     "x": 10,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      17
+     ]
+    },
+    {
+     "x": 10,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      22
+     ]
+    },
+    {
+     "x": 10,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      27
+     ]
+    },
+    {
+     "x": 10,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      13
+     ]
+    },
+    {
+     "x": 10,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      18
+     ]
+    },
+    {
+     "x": 10,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      23
+     ]
+    },
+    {
+     "x": 10,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      28
+     ]
+    },
+    {
+     "x": 10,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      42
+     ]
+    },
+    {
+     "x": -20,
+     "y": -5,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      12
+     ]
+    },
+    {
+     "x": -20,
+     "y": 5,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      13
+     ]
+    },
+    {
+     "x": 30,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      34
+     ]
+    },
+    {
+     "x": 2500,
+     "y": 2500,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      0,
+      9
+     ]
+    },
+    {
+     "x": 2537,
+     "y": 2553,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      4,
+      10
+     ]
+    },
+    {
+     "x": -20,
+     "y": -5,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      17
+     ]
+    },
+    {
+     "x": -20,
+     "y": 5,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      18
+     ]
+    },
+    {
+     "x": 30,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      35
+     ]
+    },
+    {
+     "x": 2574,
+     "y": 2606,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      1,
+      14
+     ]
+    },
+    {
+     "x": 2611,
+     "y": 2659,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      5,
+      15
+     ]
+    },
+    {
+     "x": -20,
+     "y": -5,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      22
+     ]
+    },
+    {
+     "x": -20,
+     "y": 5,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      23
+     ]
+    },
+    {
+     "x": 30,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      36
+     ]
+    },
+    {
+     "x": 2648,
+     "y": 2712,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      2,
+      19
+     ]
+    },
+    {
+     "x": 2685,
+     "y": 2765,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      6,
+      20
+     ]
+    },
+    {
+     "x": -20,
+     "y": -5,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      27
+     ]
+    },
+    {
+     "x": -20,
+     "y": 5,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      28
+     ]
+    },
+    {
+     "x": 30,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      37
+     ]
+    },
+    {
+     "x": 2722,
+     "y": 2818,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      3,
+      24
+     ]
+    },
+    {
+     "x": 2759,
+     "y": 2871,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      7,
+      25
+     ]
+    },
+    {
+     "x": -10,
+     "y": -15,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      34
+     ]
+    },
+    {
+     "x": -10,
+     "y": -5,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      35
+     ]
+    },
+    {
+     "x": -10,
+     "y": 5,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      36
+     ]
+    },
+    {
+     "x": -10,
+     "y": 15,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      37
+     ]
+    },
+    {
+     "x": 20,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      41
+     ]
+    },
+    {
+     "x": 2796,
+     "y": 2924,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      11,
+      29
+     ]
+    },
+    {
+     "x": 2833,
+     "y": 2977,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      16,
+      30
+     ]
+    },
+    {
+     "x": 2870,
+     "y": 3030,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      21,
+      31
+     ]
+    },
+    {
+     "x": 2907,
+     "y": 3083,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      26,
+      32
+     ]
+    },
+    {
+     "x": -10,
+     "y": -5,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      41
+     ]
+    },
+    {
+     "x": -10,
+     "y": 5,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      42
+     ]
+    },
+    {
+     "x": 20,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      45,
+      48
+     ]
+    },
+    {
+     "x": 2944,
+     "y": 3136,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      33,
+      38
+     ]
+    },
+    {
+     "x": 2981,
+     "y": 3189,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      8,
+      39
+     ]
+    },
+    {
+     "x": -10,
+     "y": 0,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      45
+     ]
+    },
+    {
+     "x": 20,
+     "y": 0,
+     "type": 1,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      49
+     ]
+    },
+    {
+     "x": 3018,
+     "y": 3242,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      40,
+      43
+     ]
+    },
+    {
+     "x": 10,
+     "y": 0,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      48
+     ]
+    },
+    {
+     "x": 10,
+     "y": 0,
+     "type": 0,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      49
+     ]
+    },
+    {
+     "x": 3055,
+     "y": 3295,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      40,
+      46
+     ]
+    },
+    {
+     "x": 3092,
+     "y": 3348,
+     "type": 2,
+     "bitWidth": 1,
+     "label": "",
+     "connections": [
+      44,
+      47
+     ]
+    }
+   ],
+   "id": 78504930091,
+   "name": "Tag Comparator",
+   "restrictedCircuitElementsUsed": [],
+   "nodes": [
+    12,
+    13,
+    17,
+    18,
+    22,
+    23,
+    27,
+    28,
+    34,
+    35,
+    36,
+    37,
+    41,
+    42,
+    45,
+    48,
+    49
+   ],
+   "Text": [
+    {
+     "x": 40,
+     "y": -60,
+     "objectType": "Text",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "CACHE TAG COMPARATOR -- 4-bit tag + VALID",
+       16
+      ],
+      "nodes": {}
+     }
+    }
+   ],
+   "Input": [
+    {
+     "x": 60,
+     "y": 40,
+     "objectType": "Input",
+     "label": "REQ0",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       1,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "STGJi6pQCbej48fBJbw3"
+       }
+      ],
+      "nodes": {
+       "output1": 0
+      }
+     }
+    },
+    {
+     "x": 60,
+     "y": 90,
+     "objectType": "Input",
+     "label": "REQ1",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       1,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "FCkOpncKbaF6lits13C3"
+       }
+      ],
+      "nodes": {
+       "output1": 1
+      }
+     }
+    },
+    {
+     "x": 60,
+     "y": 140,
+     "objectType": "Input",
+     "label": "REQ2",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       1,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "N6pwsbRXWBfd88ZaCmSO"
+       }
+      ],
+      "nodes": {
+       "output1": 2
+      }
+     }
+    },
+    {
+     "x": 60,
+     "y": 190,
+     "objectType": "Input",
+     "label": "REQ3",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       1,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "4MbXaIOmPvhWFJp0CPp0"
+       }
+      ],
+      "nodes": {
+       "output1": 3
+      }
+     }
+    },
+    {
+     "x": 60,
+     "y": 320,
+     "objectType": "Input",
+     "label": "TAG0",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       1,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "T5eRW38qXojj6USEUgeK"
+       }
+      ],
+      "nodes": {
+       "output1": 4
+      }
+     }
+    },
+    {
+     "x": 60,
+     "y": 370,
+     "objectType": "Input",
+     "label": "TAG1",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       1,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "fv1LVvu0SNGKdXUqBdlW"
+       }
+      ],
+      "nodes": {
+       "output1": 5
+      }
+     }
+    },
+    {
+     "x": 60,
+     "y": 420,
+     "objectType": "Input",
+     "label": "TAG2",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       1,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "xmJODXH09jq4FRBgoWwl"
+       }
+      ],
+      "nodes": {
+       "output1": 6
+      }
+     }
+    },
+    {
+     "x": 60,
+     "y": 470,
+     "objectType": "Input",
+     "label": "TAG3",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       1,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "DbSYuwdwIpAmM61bIhSU"
+       }
+      ],
+      "nodes": {
+       "output1": 7
+      }
+     }
+    },
+    {
+     "x": 60,
+     "y": 560,
+     "objectType": "Input",
+     "label": "VALID",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       1,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "1fKozK0dd6cikXukEd3r"
+       }
+      ],
+      "nodes": {
+       "output1": 8
+      }
+     }
+    }
+   ],
+   "XnorGate": [
+    {
+     "x": 240,
+     "y": 180,
+     "objectType": "XnorGate",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 100,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       2,
+       1
+      ],
+      "nodes": {
+       "inp": [
+        9,
+        10
+       ],
+       "output1": 11
+      }
+     }
+    },
+    {
+     "x": 240,
+     "y": 230,
+     "objectType": "XnorGate",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 100,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       2,
+       1
+      ],
+      "nodes": {
+       "inp": [
+        14,
+        15
+       ],
+       "output1": 16
+      }
+     }
+    },
+    {
+     "x": 240,
+     "y": 280,
+     "objectType": "XnorGate",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 100,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       2,
+       1
+      ],
+      "nodes": {
+       "inp": [
+        19,
+        20
+       ],
+       "output1": 21
+      }
+     }
+    },
+    {
+     "x": 240,
+     "y": 330,
+     "objectType": "XnorGate",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 100,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       2,
+       1
+      ],
+      "nodes": {
+       "inp": [
+        24,
+        25
+       ],
+       "output1": 26
+      }
+     }
+    }
+   ],
+   "AndGate": [
+    {
+     "x": 420,
+     "y": 300,
+     "objectType": "AndGate",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 100,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       4,
+       1
+      ],
+      "nodes": {
+       "inp": [
+        29,
+        30,
+        31,
+        32
+       ],
+       "output1": 33
+      }
+     }
+    },
+    {
+     "x": 580,
+     "y": 300,
+     "objectType": "AndGate",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 100,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       2,
+       1
+      ],
+      "nodes": {
+       "inp": [
+        38,
+        39
+       ],
+       "output1": 40
+      }
+     }
+    }
+   ],
+   "NotGate": [
+    {
+     "x": 720,
+     "y": 300,
+     "objectType": "NotGate",
+     "label": "",
+     "direction": "RIGHT",
+     "labelDirection": "RIGHT",
+     "propagationDelay": 100,
+     "customData": {
+      "constructorParamaters": [
+       "RIGHT",
+       1
+      ],
+      "nodes": {
+       "inp1": 43,
+       "output1": 44
+      }
+     }
+    }
+   ],
+   "Output": [
+    {
+     "x": 880,
+     "y": 270,
+     "objectType": "Output",
+     "label": "HIT",
+     "direction": "LEFT",
+     "labelDirection": "LEFT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "LEFT",
+       1,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "8XMAORomJmJqn1xTx6U5"
+       }
+      ],
+      "nodes": {
+       "inp1": 46
+      }
+     }
+    },
+    {
+     "x": 880,
+     "y": 350,
+     "objectType": "Output",
+     "label": "MISS",
+     "direction": "LEFT",
+     "labelDirection": "LEFT",
+     "propagationDelay": 0,
+     "customData": {
+      "constructorParamaters": [
+       "LEFT",
+       1,
+       {
+        "x": 0,
+        "y": 20,
+        "id": "evUGmbhCsGOy4JmA5fjK"
+       }
+      ],
+      "nodes": {
+       "inp1": 47
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

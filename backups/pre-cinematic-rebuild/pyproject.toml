@@ -1,0 +1,9 @@
+[project]
+name = "railway-memory-system-simulator"
+version = "1.0.0"
+description = "COA PBL - cache/memory-hierarchy simulator for Indian Rail ticketing servers"
+requires-python = ">=3.10"
+dependencies = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "matplotlib>=3.8"]
+
+[tool.vercel]
+entrypoint = "backend.main:app"

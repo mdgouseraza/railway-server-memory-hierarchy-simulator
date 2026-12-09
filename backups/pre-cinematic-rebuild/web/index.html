@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Railway Memory System Simulator — COA PBL</title>
+<meta name="description" content="Simulation and Evaluation of Cache-Memory Hierarchy and Interfacing for Indian Rail Ticketing Servers — live COA PBL demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-title">RAIL MEMORY<br>SYSTEM SIM</div>
+      <div class="brand-sub">COA PBL · IR Ticketing Servers</div>
+    </div>
+    <nav id="nav">
+      <a href="#dashboard" data-page="dashboard" class="active">Dashboard</a>
+      <a href="#cache" data-page="cache">Cache Simulator</a>
+      <a href="#hierarchy" data-page="hierarchy">Memory Hierarchy</a>
+      <a href="#vm" data-page="vm">Virtual Memory</a>
+      <a href="#fees" data-page="fees">IEEE 754 Fees</a>
+      <a href="#io" data-page="io">I/O &amp; DMA</a>
+      <a href="#parallel" data-page="parallel">Parallel Booking</a>
+      <a href="#experiments" data-page="experiments">Experiments</a>
+      <a href="#hardware" data-page="hardware">Hardware Demos</a>
+    </nav>
+    <div class="sidebar-foot">
+      <span id="api-status" class="badge badge-warn">API: …</span>
+      <div class="brand-sub" style="margin-top:8px">v1.0 · seed 42</div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <header class="page-head">
+      <span class="kicker" id="page-kicker">COA PBL</span>
+      <h1 id="page-title">Dashboard</h1>
+      <p id="page-sub" class="muted"></p>
+    </header>
+    <div id="page" class="page"></div>
+  </main>
+</div>
+<script>
+window.__errs=[];addEventListener('error',e=>__errs.push(String(e.message||e)));
+addEventListener('unhandledrejection',e=>__errs.push('rej:'+String(e.reason&&e.reason.message||e.reason)));
+</script>
+<script src="js/app.js?v=5"></script>
+<script type="module" src="js/train.js?v=7"></script>
+</body>
+</html>
