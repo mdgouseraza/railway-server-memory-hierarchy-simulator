@@ -26,6 +26,8 @@ function init() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = !mobile;               // shadows off on small screens
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x0a0f22, 40, 160);
@@ -55,6 +57,11 @@ function init() {
   scene.add(new THREE.HemisphereLight(0x8fb4ff, 0x1a0f14, 0.75));
   const sun = new THREE.DirectionalLight(0xffb066, 1.35);       // low dusk sun
   sun.position.set(-30, 14, -60);
+  sun.castShadow = !mobile;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -45; sun.shadow.camera.right = 45;
+  sun.shadow.camera.top = 45; sun.shadow.camera.bottom = -45;
+  sun.shadow.camera.far = 160; sun.shadow.bias = -0.0004;
   scene.add(sun);
   const rim = new THREE.DirectionalLight(0x46d8ff, 0.65);        // cool rim
   rim.position.set(30, 10, -40);
@@ -87,6 +94,7 @@ function init() {
   /* --- ground & track bed --- */
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), M.ground);
   ground.rotation.x = -Math.PI / 2; ground.position.y = -1.62;
+  ground.receiveShadow = true;
   scene.add(ground);
 
   const bed = new THREE.Mesh(new THREE.BoxGeometry(7, 0.5, 400), M.ballast);
@@ -153,8 +161,23 @@ function init() {
   lamp.position.set(4.6, 0.35, -1); loco.add(lamp);
   const head = new THREE.SpotLight(0xffd9a0, 60, 60, 0.5, 0.5, 1.6);
   head.position.set(4.6, 0.4, -1);
+  head.castShadow = false;
   const headTarget = new THREE.Object3D(); headTarget.position.set(30, -2, -40);
   loco.add(head, headTarget); head.target = headTarget;
+  // headlight glow sprite (additive halo)
+  const glowTex = (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 128;
+    const x = c.getContext("2d");
+    const r = x.createRadialGradient(64, 64, 2, 64, 64, 62);
+    r.addColorStop(0, "rgba(255,220,160,1)"); r.addColorStop(.35, "rgba(255,180,90,.45)");
+    r.addColorStop(1, "rgba(255,150,50,0)");
+    x.fillStyle = r; x.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  })();
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false,
+    transparent: true, opacity: .9 }));
+  glow.scale.setScalar(2.4); glow.position.set(4.75, 0.4, -1); loco.add(glow);
   wheels(loco, [-2.6, 0.4, 2.6], -1);
   // side rods
   for (const s of [-1.28, 1.28]) {
@@ -182,6 +205,9 @@ function init() {
   const tail = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8),
     new THREE.MeshBasicMaterial({ color: 0xff3b4d }));
   tail.position.set(-24.4 - 3.3, 0.3, 0); train.add(tail);
+
+  /* shadows: everything on the train casts onto the ground */
+  if (!mobile) train.traverse(o => { if (o.isMesh) o.castShadow = true; });
 
   /* --- environment: light poles with glowing lamps --- */
   const poles = [];
