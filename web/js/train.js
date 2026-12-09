@@ -92,23 +92,43 @@ function init() {
     ballast:   new THREE.MeshStandardMaterial({ color: 0x141824, roughness: 1 }),
     pole:      new THREE.MeshStandardMaterial({ color: 0x2a3350, metalness: .6, roughness: .5 }),
     lampGlow:  new THREE.MeshBasicMaterial({ color: 0xffcf8a }),
+    platform:  new THREE.MeshStandardMaterial({ color: 0x8d97a8, roughness: .9 }),
+    canopy:    new THREE.MeshStandardMaterial({ color: 0x274b8f, metalness: .5, roughness: .5 }),
+    sign:      new THREE.MeshStandardMaterial({ color: 0xffb347, emissive: 0xff9d2e,
+                    emissiveIntensity: .6, roughness: .5 }),
+    leaf:      new THREE.MeshStandardMaterial({ color: 0x1d3d24, roughness: 1 }),
+    trunk:     new THREE.MeshStandardMaterial({ color: 0x2a1f16, roughness: 1 }),
+    mtn:       new THREE.MeshStandardMaterial({ color: 0x18203c, roughness: 1 }),
   };
 
+  /* ground texture — Poly Haven aerial_grass_rock (CC0, 1k jpg) */
+  const tl = new THREE.TextureLoader();
+  const grassMap = tl.load("models/tex/grass.jpg", t => { t.needsUpdate = true; });
+  grassMap.wrapS = grassMap.wrapT = THREE.RepeatWrapping;
+  grassMap.repeat.set(280, 70);
+  grassMap.colorSpace = THREE.SRGBColorSpace;
+  const grassRough = tl.load("models/tex/grass_rough.jpg");
+  grassRough.wrapS = grassRough.wrapT = THREE.RepeatWrapping;
+  grassRough.repeat.set(280, 70);
+  M.ground.map = grassMap; M.ground.roughnessMap = grassRough;
+  M.ground.color.set(0x8b9578);   // dusk-tinted grass
+
   /* --- ground & track bed — track along X --- */
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), M.ground);
-  ground.rotation.x = -Math.PI / 2; ground.position.y = -1.62;
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1600, 400), M.ground);
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -1.62; ground.position.x = -200;
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const bed = new THREE.Mesh(new THREE.BoxGeometry(400, 0.5, 7), M.ballast);
+  const bed = new THREE.Mesh(new THREE.BoxGeometry(400, 0.5, 2.6), M.ballast);
   bed.position.set(-120, -1.35, 0); scene.add(bed);
 
-  for (const z of [-0.75, 0.75]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(400, 0.14, 0.09), M.rail);
+  // gauge matched to the IR models: wheel contact at z = ±0.30
+  for (const z of [-0.30, 0.30]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(400, 0.14, 0.07), M.rail);
     rail.position.set(-120, -0.72, z); scene.add(rail);
   }
   const SLEEP_N = mobile ? 40 : 70;
-  const sleeperGeo = new THREE.BoxGeometry(0.5, 0.12, 2.6);
+  const sleeperGeo = new THREE.BoxGeometry(0.5, 0.12, 1.5);
   const sleepers = new THREE.InstancedMesh(sleeperGeo, M.sleeper, SLEEP_N);
   const dummy = new THREE.Object3D();
   const sleeperX = [];
@@ -185,21 +205,15 @@ function init() {
   const state = { wheels: [], mode: "loading", group: null,
                   baseY: 0.65, anchors: {} };
 
-  function placeTrain(root) {
-    // consist along X, nose +X. Model GLB: nose at +Z (glTF) -> rotY 90deg -> +X.
-    root.rotation.y = Math.PI / 2;
-    root.updateMatrixWorld(true);
-    const bb1 = new THREE.Box3().setFromObject(root);
-    const size = bb1.getSize(new THREE.Vector3());
-    const s = 31 / Math.max(size.x, size.z);   // normalise consist length ~31 u
-    root.scale.setScalar(s);
-    trainBox.add(root);
-    scene.updateMatrixWorld(true);
-    const bb2 = new THREE.Box3().setFromObject(root);   // model subtree only
-    const c = bb2.getCenter(new THREE.Vector3());
-    state.baseY = -0.65 - bb2.min.y;           // wheel bottoms on rail top
-    trainBox.position.set(-11 - c.x, state.baseY, -c.z);
-  }
+  // Car spacing in model metres (front = +X, y=0 is the rail-top plane).
+  // WAP-7 20.56 m, LHB 24 m, ICF 22.3 m; ~1.4 m coupler gaps.
+  const CARS = [
+    { url: "models/wap7.glb", x: 0 },
+    { url: "models/lhb.glb",  x: -23.68 },
+    { url: "models/lhb.glb",  x: -49.08, clone: true },
+    { url: "models/icf.glb",  x: -73.63 },
+  ];
+  const REAR_X = -84.78; // tail of the ICF coach (model metres)
 
   function activate(root, wheels, mode, anchors) {
     if (state.group) trainBox.remove(state.group);
@@ -245,21 +259,42 @@ function init() {
   trainBox.add(proc.group);
   scene.updateMatrixWorld(true);
 
-  new GLTFLoader().load("models/train.glb", gltf => {
-    const model = gltf.scene;
-    const wheels = [];
-    const anchors = {};
-    model.traverse(o => {
-      if (o.isMesh && o.name.startsWith("Wheel_")) wheels.push(o);
-      if (o.name === "Headlight" || o.name === "Chimney" || o.name === "TailLight")
-        anchors[o.name.toLowerCase()] = o;
+  // Rail-Island GLB consist (CC0 site models / MIT generator) — replaces
+  // the procedural train when all cars load; kept as automatic fallback.
+  const loader = new GLTFLoader();
+  const cache = new Map();
+  const load = url => {
+    if (!cache.has(url)) cache.set(url, loader.loadAsync(url));
+    return cache.get(url);
+  };
+  Promise.all(CARS.map(c => load(c.url))).then(gltfs => {
+    const consist = new THREE.Group();
+    CARS.forEach((c, i) => {
+      let scene = gltfs[i].scene;
+      if (c.clone) scene = scene.clone(true);
+      scene.position.x = c.x;
+      consist.add(scene);
     });
-    placeTrain(model);
-    activate(model, wheels, "glb", anchors);
-    window.__TRAIN_INFO = { mode: "glb", wheels: wheels.length };
-  }, undefined, err => {
-    console.warn("[train] GLB load failed, using procedural fallback:", err);
-    window.__TRAIN_INFO = { mode: "procedural", wheels: proc.wheels.length };
+    // anchors: headlight at the WAP-7 nose, tail light on the ICF rear
+    const hl = new THREE.Object3D(); hl.name = "Headlight";
+    hl.position.set(10.4, 2.7, 0); gltfs[0].scene.add(hl);
+    const tl = new THREE.Object3D(); tl.name = "TailLight";
+    tl.position.set(REAR_X, 1.6, 0); consist.add(tl);
+    // normalise consist length to ~31 world units; y=0 plane -> rail top
+    consist.updateMatrixWorld(true);
+    const bb1 = new THREE.Box3().setFromObject(consist);
+    consist.scale.setScalar(31 / (bb1.max.x - bb1.min.x));
+    trainBox.add(consist);
+    scene.updateMatrixWorld(true);
+    const bb2 = new THREE.Box3().setFromObject(consist);
+    const c = bb2.getCenter(new THREE.Vector3());
+    state.baseY = -0.65 - bb2.min.y;
+    trainBox.position.set(-11 - c.x, state.baseY, -c.z);
+    activate(consist, [], "glb-consist", { headlight: hl, taillight: tl });
+    window.__TRAIN_INFO = { mode: "glb-consist", cars: CARS.length };
+  }).catch(err => {
+    console.warn("[train] consist load failed, keeping procedural:", err);
+    window.__TRAIN_INFO = { mode: "procedural" };
   });
 
   /* --- environment: light poles --- */
@@ -272,8 +307,56 @@ function init() {
     lampMesh.position.set(-1.4, 5.7, 0); p.add(lampMesh);
     const pl = new THREE.PointLight(0xffb066, 8, 26, 2);
     pl.position.set(-1.4, 5.5, 0); p.add(pl);
-    p.position.set(-30 - i * 22, -1.6, i % 2 ? -7.5 : 7.5);
+    p.position.set(-30 - i * 22, -1.6, i % 2 ? -5 : 5);
     scene.add(p); poles.push(p);
+  }
+
+  /* --- environment: scattered parallax (mountains, trees, stations) --- */
+  const parallax = [];   // {obj, f} — f=1 scrolls with world, <1 is distant
+
+  // mountain ridges far behind the track
+  for (let i = 0; i < 5; i++) {
+    const m = new THREE.Mesh(
+      new THREE.ConeGeometry(26 + (i % 3) * 14, 16 + (i * 7) % 12, 5), M.mtn);
+    m.position.set(-60 - i * 150, -2, -58 - (i % 3) * 10);
+    scene.add(m); parallax.push({ obj: m, f: 0.12 });
+  }
+
+  // instanced trees flanking the track
+  const NT = mobile ? 22 : 46;
+  const trunks = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.14, 0.22, 1.7, 6), M.trunk, NT);
+  const tops = new THREE.InstancedMesh(
+    new THREE.ConeGeometry(1.25, 3.4, 7), M.leaf, NT);
+  const trees = [];
+  for (let i = 0; i < NT; i++) {
+    const x = -170 + Math.random() * 380;
+    const side = i % 2 ? 1 : -1;
+    const z = side * (7 + Math.random() * 26);
+    const s = 0.7 + Math.random() * 0.9;
+    trees.push({ x, z, s });
+    dummy.position.set(x, -0.75, z); dummy.scale.setScalar(s); dummy.updateMatrix();
+    trunks.setMatrixAt(i, dummy.matrix);
+    dummy.position.set(x, 0.9 * s, z); dummy.updateMatrix();
+    tops.setMatrixAt(i, dummy.matrix);
+  }
+  dummy.scale.setScalar(1);
+  scene.add(trunks, tops);
+
+  // two small stations that drift past (decorative; journey stations come later)
+  const stations = [];
+  for (const sx of [-70, -370]) {
+    const st = new THREE.Group();
+    box(26, 0.55, 3.4, M.platform, 0, -1.3, 4.4, st);
+    for (const px of [-11, -4, 4, 11])
+      box(0.16, 3.6, 0.16, M.pole, px, 0.4, 5.6, st);
+    box(24, 0.2, 3.8, M.canopy, 0, 2.5, 4.5, st);
+    box(5, 1.3, 0.18, M.sign, -8, 1.8, 6.0, st);
+    box(3, 0.12, 0.5, M.trunk, 6, -0.96, 4.4, st);
+    box(0.16, 0.5, 0.16, M.trunk, 5.4, -0.72, 4.4, st);
+    box(0.16, 0.5, 0.16, M.trunk, 6.6, -0.72, 4.4, st);
+    st.position.set(sx, -1.6, 0);
+    scene.add(st); stations.push(st); parallax.push({ obj: st, f: 1 });
   }
 
   /* --- smoke particles --- */
@@ -319,6 +402,23 @@ function init() {
       p.position.x -= speed * dt;
       if (p.position.x < -190) p.position.x += (mobile ? 4 : 7) * 22;
     }
+
+    // distant parallax (mountains crawl, stations/trees run with the world)
+    for (const p of parallax) {
+      p.obj.position.x -= speed * dt * p.f;
+      const lim = p.f < 1 ? -720 : -430;
+      if (p.obj.position.x < lim) p.obj.position.x += p.f < 1 ? 760 : 600;
+    }
+    for (let i = 0; i < NT; i++) {
+      const tr = trees[i];
+      tr.x -= speed * dt;
+      if (tr.x < -190) tr.x += 380;
+      dummy.position.set(tr.x, -0.75, tr.z); dummy.scale.setScalar(tr.s); dummy.updateMatrix();
+      trunks.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(tr.x, 0.9 * tr.s, tr.z); dummy.updateMatrix();
+      tops.setMatrixAt(i, dummy.matrix);
+    }
+    trunks.instanceMatrix.needsUpdate = tops.instanceMatrix.needsUpdate = true;
 
     // wheels roll forward (+X travel). rotateY = spin about cylinder axis.
     const wr = speed * dt / WHEEL_R;
