@@ -94,12 +94,12 @@ function init() {
     low:       { pos: [7, 1.7, 11],   look: [3, 1.1, 0] },
     front34:   { pos: [15, 3.4, 10],  look: [2, 1.3, 0] },
     side:      { pos: [-4, 2.7, 14],  look: [-11, 1.0, 0] },
-    wheel:     { pos: [-7, 1.0, 4.5], look: [-9, 0.5, 0] },
+    wheel:     { pos: [-16, 0.55, 2.1],  look: [-18.5, -0.25, 0.2] },
     elevated:  { pos: [-15, 11, 17],  look: [-12, 0, 0] },
     platform:  { pos: [-5, 1.9, 7.5],  look: [-10, 1.1, 4] },
     depart:    { pos: [11, 3.6, 13],  look: [-6, 1.2, 0] },
     window:    { pos: [-23.5, 2.1, 5.2], look: [-58, 1.9, -6] },
-    arrive:    { pos: [-7, 1.6, 9.5],  look: [-12, 1.5, 4.5] },
+    arrive:    { pos: [-6, 2.2, -6.5], look: [-13, 1.0, 1.5] },
   };
   const camGoal = new THREE.Vector3(camBase.x, camBase.y, camBase.z);
   const lookGoal = lookTarget.clone();
@@ -159,20 +159,23 @@ function init() {
   M.ground.map = grassMap; M.ground.roughnessMap = grassRough;
   M.ground.color.set(0x7d8f5e);   // sunlit grass, warmed by golden-hour light
 
+  /* terrain height function — shared by ground mesh AND prop placement
+     so rocks/bushes/trees always sit on the surface. worldY = -1.62 + h */
+  function terrainH(x, z) {
+    const mask = Math.min(1, Math.max(0, (Math.abs(z) - 7) / 14));
+    return mask * mask * (1 - mask * 0.3) *
+      (Math.sin(x * 0.045) * 1.6 + Math.sin(z * 0.11 + 1.7) * 1.1 +
+       Math.sin((x * 0.6 + z) * 0.02) * 2.2);
+  }
+
   /* --- ground & track bed — track along X; gentle terrain away from corridor --- */
   const gGeo = new THREE.PlaneGeometry(1600, 400, 96, 24);
   gGeo.rotateX(-Math.PI / 2);
   {
     const pos = gGeo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i), z = pos.getZ(i);
-      // flat corridor |z|<7 (track+ballast+platforms); rolling hills beyond
-      const mask = Math.min(1, Math.max(0, (Math.abs(z) - 7) / 14));
-      const h = mask * mask * (1 - mask * 0.3) *
-        (Math.sin(x * 0.045) * 1.6 + Math.sin(z * 0.11 + 1.7) * 1.1 +
-         Math.sin((x * 0.6 + z) * 0.02) * 2.2);
-      pos.setY(i, h);
-    }
+    for (let i = 0; i < pos.count; i++)
+      // mesh is offset x=-200: sample the height field in world coords
+      pos.setY(i, terrainH(pos.getX(i) - 200, pos.getZ(i)));
     gGeo.computeVertexNormals();
   }
   const ground = new THREE.Mesh(gGeo, M.ground);
@@ -390,6 +393,7 @@ function init() {
     consist.updateMatrixWorld(true);
     const bb1 = new THREE.Box3().setFromObject(consist);
     consist.scale.setScalar(31 / (bb1.max.x - bb1.min.x));
+    consist.scale.z *= 1.08;   // presence: ~8% wider body, wheels stay on rail
     state.wheelRadius = 0.44 * consist.scale.x; // model wheel r=0.44 m -> world units
     trainBox.add(consist);
     scene.updateMatrixWorld(true);
@@ -463,17 +467,14 @@ function init() {
     new THREE.IcosahedronGeometry(0.9, 0), M.bush, NB);
   const rockData = [], bushData = [];
   for (let i = 0; i < NR; i++) {
-    const d = { x: -180 + Math.random() * 400,
+    rockData.push({ x: -180 + Math.random() * 400,
       z: (Math.random() < .5 ? -1 : 1) * (9 + Math.random() * 40),
-      s: 0.4 + Math.random() * 1.4, ry: Math.random() * 6,
-      y: -1.5 + Math.random() * 0.4 };
-    rockData.push(d);
+      s: 0.4 + Math.random() * 1.4, ry: Math.random() * 6 });
   }
   for (let i = 0; i < NB; i++) {
-    const d = { x: -180 + Math.random() * 400,
+    bushData.push({ x: -180 + Math.random() * 400,
       z: (Math.random() < .5 ? -1 : 1) * (8 + Math.random() * 34),
-      s: 0.5 + Math.random() * 1.1, ry: Math.random() * 6, y: -0.9 };
-    bushData.push(d);
+      s: 0.5 + Math.random() * 1.1, ry: Math.random() * 6 });
   }
   dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1);
   scene.add(rocks, bushes);
@@ -490,46 +491,101 @@ function init() {
     scene.add(s); signals.push(s); parallax.push({ obj: s, f: 1, lim: -600, span: 640 });
   }
 
+  /* canvas text plates for station signage (name boards, departure board) */
+  function textPlate(w, h, draw) {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    draw(c.getContext("2d"), w, h);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+  function nameTex(name) {
+    return textPlate(1024, 160, (x, w, h) => {
+      x.fillStyle = "#141a2e"; x.fillRect(0, 0, w, h);
+      x.strokeStyle = "#ffb347"; x.lineWidth = 8; x.strokeRect(10, 10, w - 20, h - 20);
+      x.fillStyle = "#ffb347"; x.font = "bold 84px Georgia, serif";
+      x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillText(name, w / 2, h / 2 + 4);
+    });
+  }
+  function boardTex(title, rows) {
+    return textPlate(1024, 512, (x, w, h) => {
+      x.fillStyle = "#0d1119"; x.fillRect(0, 0, w, h);
+      x.strokeStyle = "#46d8ff"; x.lineWidth = 6; x.strokeRect(8, 8, w - 16, h - 16);
+      x.fillStyle = "#46d8ff"; x.font = "bold 52px Georgia, serif";
+      x.textAlign = "center"; x.fillText(title, w / 2, 74);
+      x.font = "44px monospace"; x.textAlign = "left";
+      rows.forEach((r, i) => {
+        x.fillStyle = i === 0 ? "#ffb347" : "#cfd8ea";
+        x.fillText(r, 48, 160 + i * 74);
+      });
+    });
+  }
+  const JOURNEY_STOPS = ["09:15 NEW DELHI", "09:40 CACHE NAGAR",
+    "10:05 MEMORY NAGAR", "10:30 VM PUR", "11:00 FARE NAGAR",
+    "11:30 DMA NAGAR", "12:00 PARALLEL NAGAR", "12:30 EXPERIMENT NAGAR",
+    "13:00 TERMINUS"];
+  const pfTex = textPlate(256, 128, (x, w, h) => {
+    x.fillStyle = "#141a2e"; x.fillRect(0, 0, w, h);
+    x.strokeStyle = "#ffb347"; x.lineWidth = 6; x.strokeRect(6, 6, w - 12, h - 12);
+    x.fillStyle = "#ffb347"; x.font = "bold 72px Georgia, serif";
+    x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText("PF 1", w / 2, h / 2 + 4);
+  });
+
   // two full stations that drift past (departure + a mid-journey halt)
   const stations = [];
-  const stNames = ["NEW DELHI", "GWALIOR"];
+  const stNames = ["NEW DELHI", "CACHE NAGAR"];
   for (let si = 0; si < 2; si++) {
     const sx = si ? -370 : -70;
     const st = new THREE.Group();
-    // platform + edge
-    box(30, 0.55, 3.6, M.platform, 0, -1.3, 4.6, st);
-    box(30, 0.1, 0.3, M.rail, 0, -1.02, 2.9, st);
-    // canopy on columns
+    // platform: solid slab from ground (-1.62) to boarding height 0.25
+    box(30, 1.85, 3.4, M.platform, 0, -0.675, 2.8, st);
+    box(30, 0.1, 0.32, M.rail, 0, 0.30, 1.24, st);          // platform edge
+    // canopy on columns rising from platform surface
     for (const px of [-13, -4.5, 4.5, 13])
-      box(0.18, 3.8, 0.18, M.pole, px, 0.5, 6.0, st);
-    box(28, 0.22, 4.0, M.canopy, 0, 2.6, 4.8, st);
-    // station building behind platform
-    box(10, 3.4, 3.2, M.cream, -14, 0.4, 8.6, st);
-    box(10.6, 0.3, 3.8, M.roof, -14, 2.35, 8.6, st);
+      box(0.18, 3.8, 0.18, M.pole, px, 2.15, 4.4, st);
+    box(28, 0.22, 4.2, M.canopy, 0, 4.15, 3.4, st);
+    // station building behind platform (base on ground y=-1.62)
+    box(10, 3.4, 3.2, M.cream, -14, 0.08, 7.0, st);
+    box(10.6, 0.3, 3.8, M.roof, -14, 1.93, 7.0, st);
     for (const wx of [-16.6, -14, -11.4])
-      box(1.1, 1.0, 0.08, M.win, wx, 0.9, 7.0, st);
-    box(1.4, 2.0, 0.1, M.winDim, -11.4, 0.1, 7.0, st);
-    // name board on the platform
-    box(6.5, 0.9, 0.15, M.sign, 8, 1.7, 6.2, st);
-    // benches + lamp posts
+      box(1.1, 1.0, 0.08, M.win, wx, 0.3, 5.38, st);
+    box(1.4, 2.0, 0.1, M.winDim, -11.4, -0.6, 5.38, st);
+    // name board on the platform, facing the track (-z)
+    box(7.0, 1.0, 0.16, M.locoDark, 8, 2.3, 1.95, st);
+    const nb = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.86),
+      new THREE.MeshBasicMaterial({ map: nameTex(stNames[si]) }));
+    nb.position.set(8, 2.3, 1.84); nb.rotation.y = Math.PI; st.add(nb);
+    // platform number plate near the edge, on a post
+    box(0.08, 1.0, 0.08, M.pole, -2, 0.75, 1.35, st);
+    const pf = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.55),
+      new THREE.MeshBasicMaterial({ map: pfTex }));
+    pf.position.set(-2, 1.5, 1.35); pf.rotation.y = Math.PI; st.add(pf);
+    // benches on the platform
     for (const bx of [-6, 2]) {
-      box(2.2, 0.1, 0.5, M.trunk, bx, -0.72, 4.6, st);
-      box(2.2, 0.5, 0.08, M.trunk, bx, -0.35, 4.35, st);
-      box(0.12, 0.5, 0.5, M.trunk, bx - 0.9, -0.95, 4.6, st);
-      box(0.12, 0.5, 0.5, M.trunk, bx + 0.9, -0.95, 4.6, st);
+      box(2.2, 0.1, 0.5, M.trunk, bx, 0.72, 3.0, st);
+      box(2.2, 0.5, 0.08, M.trunk, bx, 1.0, 2.78, st);
+      box(0.12, 0.45, 0.5, M.trunk, bx - 0.9, 0.475, 3.0, st);
+      box(0.12, 0.45, 0.5, M.trunk, bx + 0.9, 0.475, 3.0, st);
     }
+    // lamp posts rising from the platform
     for (const lx of [-10, 6]) {
-      box(0.14, 4.4, 0.14, M.pole, lx, 0.6, 5.4, st);
+      box(0.14, 4.4, 0.14, M.pole, lx, 2.45, 3.8, st);
       const lampM = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), M.lampGlow);
-      lampM.position.set(lx, 2.9, 5.4); st.add(lampM);
+      lampM.position.set(lx, 4.6, 3.8); st.add(lampM);
     }
-    // departure board
-    box(3.4, 1.5, 0.14, M.locoDark, 8, 3.6, 4.4, st);
-    box(3.0, 0.25, 0.05, M.sign, 8, 3.85, 4.33, st);
-    st.position.set(sx, -1.6, 0);
+    // departure board facing the platform
+    box(3.6, 1.7, 0.16, M.locoDark, 12, 3.3, 2.2, st);
+    const db = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 1.45),
+      new THREE.MeshBasicMaterial({ map: boardTex("DEPARTURES", JOURNEY_STOPS.slice(0, 5)) }));
+    db.position.set(12, 3.3, 2.11); db.rotation.y = Math.PI; st.add(db);
+    st.position.set(sx, 0, 0);
     st.userData.name = stNames[si];
     scene.add(st); stations.push(st); parallax.push({ obj: st, f: 1 });
   }
+  window.__TRAIN_STATIONS = stations;   // e2e/debug hook
 
   // catenary: continuous contact wire (uniform -> correctly static) + masts
   const wire = new THREE.Mesh(new THREE.BoxGeometry(600, 0.02, 0.02), M.pole);
@@ -604,9 +660,11 @@ function init() {
       const tr = trees[i];
       tr.x -= speed * dt;
       if (tr.x < -190) tr.x += 380;
-      dummy.position.set(tr.x, -0.75, tr.z); dummy.scale.setScalar(tr.s); dummy.updateMatrix();
+      const gy = -1.62 + terrainH(tr.x, tr.z);   // sit on displaced terrain
+      dummy.position.set(tr.x, gy + 0.85 * tr.s, tr.z);
+      dummy.scale.setScalar(tr.s); dummy.updateMatrix();
       trunks.setMatrixAt(i, dummy.matrix);
-      dummy.position.set(tr.x, 0.9 * tr.s, tr.z); dummy.updateMatrix();
+      dummy.position.set(tr.x, gy + 2.35 * tr.s, tr.z); dummy.updateMatrix();
       tops.setMatrixAt(i, dummy.matrix);
     }
     trunks.instanceMatrix.needsUpdate = tops.instanceMatrix.needsUpdate = true;
@@ -616,7 +674,9 @@ function init() {
       const d = rockData[i];
       d.x -= speed * dt;
       if (d.x < -190) d.x += 400;
-      dummy.position.set(d.x, d.y, d.z);
+      // sit on the displaced terrain (half-height embed so they never float)
+      const gy = -1.62 + terrainH(d.x, d.z);
+      dummy.position.set(d.x, gy + d.s * 0.18, d.z);
       dummy.scale.set(d.s, d.s * 0.6, d.s);
       dummy.rotation.set(0, d.ry, 0); dummy.updateMatrix();
       rocks.setMatrixAt(i, dummy.matrix);
@@ -625,7 +685,8 @@ function init() {
       const d = bushData[i];
       d.x -= speed * dt;
       if (d.x < -190) d.x += 400;
-      dummy.position.set(d.x, d.y, d.z);
+      const gy = -1.62 + terrainH(d.x, d.z);
+      dummy.position.set(d.x, gy + d.s * 0.28, d.z);
       dummy.scale.set(d.s, d.s * 0.55, d.s);
       dummy.rotation.set(0, d.ry, 0); dummy.updateMatrix();
       bushes.setMatrixAt(i, dummy.matrix);
