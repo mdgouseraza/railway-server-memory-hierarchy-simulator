@@ -69,11 +69,29 @@
         <p class="muted">Nine stations, one line: the memory architecture of a
         railway ticketing server, simulated end-to-end by <span class="sj-mono">coa_sim</span>.</p>
         <div class="sj-grid">
-          <div class="sj-stat"><div class="sj-lbl">Normal AMAT</div><div class="sj-big">${f(s.dataset.normal.amat)}</div><div class="sj-sub">cycles / access</div></div>
-          <div class="sj-stat"><div class="sj-lbl">Peak AMAT</div><div class="sj-big">${f(s.dataset.peak.amat)}</div><div class="sj-sub">cycles / access</div></div>
-          <div class="sj-stat"><div class="sj-lbl">Peak TLB hit</div><div class="sj-big">${pct(s.dataset.peak.tlb_hit)}</div><div class="sj-sub">translation</div></div>
-          <div class="sj-stat"><div class="sj-lbl">DMA cycles saved</div><div class="sj-big">${f(s.io.saved)}</div><div class="sj-sub">vs programmed I/O</div></div>
+          <div class="sj-stat"><div class="sj-lbl">Normal AMAT</div><div class="sj-big">${f(s.dataset.normal.amat)}</div><div class="sj-sub">cycles/access · dataset · normal</div></div>
+          <div class="sj-stat"><div class="sj-lbl">Peak AMAT</div><div class="sj-big">${f(s.dataset.peak.amat)}</div><div class="sj-sub">cycles/access · dataset · peak</div></div>
+          <div class="sj-stat"><div class="sj-lbl">Peak TLB hit</div><div class="sj-big">${pct(s.dataset.peak.tlb_hit)}</div><div class="sj-sub">dataset trace · translation</div></div>
+          <div class="sj-stat"><div class="sj-lbl">DMA cycles saved</div><div class="sj-big">${f(s.io.saved)}</div><div class="sj-sub">vs programmed I/O · 1 MiB model</div></div>
         </div>
+        <h3>What we built &amp; learned</h3>
+        <p class="muted" style="font-size:13px">A working simulation of a ticketing
+        server's memory system: cache mapping &amp; replacement, L1/L2/DRAM hierarchy,
+        virtual memory with TLB and page faults, IEEE-754 fare arithmetic, four I/O
+        strategies, and multicore contention — all driven by real booking workloads.</p>
+        <p class="muted" style="font-size:13px"><b>Key findings:</b> locality decides
+        performance (peak AMAT is lower because hot trains stay cached); DMA removes
+        ~1.07 M CPU cycles per MiB transfer; interrupt-driven I/O can cost
+        <i>more</i> CPU than programmed I/O; and naive multicore sharing can be
+        slower than a single core.</p>
+        <p class="muted" style="font-size:13px"><b>Honest limitations:</b> timings are
+        a mathematical model, not measured hardware; the dataset is synthetic events
+        over a real train catalogue (no real passenger data); hardware demos are
+        partial proofs, not complete chips; parallel model shows contention, not
+        cache-coherence protocols.</p>
+        <p class="muted" style="font-size:13px"><b>Future scope:</b> richer workloads,
+        cache-coherence modelling, FPGA/real-hardware validation, and integration
+        with an actual booking backend.</p>
         <h3>Project credits</h3>
         <p class="muted" style="font-size:13px">COA PBL — Simulation &amp; Evaluation of
         Cache-Memory Hierarchy and Interfacing for Indian Rail Ticketing Servers.
