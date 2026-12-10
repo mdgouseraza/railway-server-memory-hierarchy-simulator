@@ -95,6 +95,7 @@
     spKicker.textContent = `STATION ${String(i).padStart(2, "0")} · ${sub.toUpperCase()}`;
     spTitle.textContent = name;
     spSub.textContent = sub;
+    spBody.dataset.key = key;   // lets async renderers detect stale writes
     overlay.hidden = false;
     requestAnimationFrame(() => overlay.classList.add("open"));
     // bespoke station UI — real API calls, no dashboard reparenting

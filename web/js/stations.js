@@ -81,10 +81,12 @@
       st.innerHTML = '<span class="sj-spin"></span>running…';
       $("#runbtn", wrap).disabled = true;
       try {
-        out.innerHTML = await onSubmit(body);
+        const html = await onSubmit(body);
+        if (!out.isConnected) return;   // station changed mid-run
+        out.innerHTML = html;
         if (typeof out._after === "function") { const a = out._after; out._after = null; setTimeout(a, 0); }
       } catch (e) {
-        out.innerHTML = err(e.message);
+        if (out.isConnected) out.innerHTML = err(e.message);
       }
       st.textContent = "";
       $("#runbtn", wrap).disabled = false;
@@ -111,6 +113,19 @@
   const LAST = {};
   const REG = {};
 
+  /* True while `key` is still the station shown in the panel — async
+     renderers must check this before writing so a slow API response
+     can't clobber a newer station. */
+  const active = key => {
+    const b = document.getElementById("sp-body");
+    return !!b && b.dataset.key === key;
+  };
+
+  /* GET-only station data is cached — stations re-render on every pass and
+     the hierarchy endpoint runs a full experiment suite server-side. */
+  const DATA = {};
+  const cached = (key, fn) => DATA[key] || (DATA[key] = fn());
+
   /* ================= STATION 1 — JOURNEY BEGINNING ================= */
   REG.dashboard = async root => {
     root.innerHTML = `<div class="sj-intro">
@@ -124,8 +139,10 @@
       This is a simulation, not a real IRCTC system.</p>
       <div id="sj-dash" class="sj-dash">${loading()}</div></div>`;
     try {
-      const s = await api("/results/summary");
-      $("#sj-dash", root).innerHTML = grid([
+      const s = await cached("summary", () => api("/results/summary"));
+      const d = $("#sj-dash", root);
+      if (!d || !d.isConnected || !active("dashboard")) return;
+      d.innerHTML = grid([
         ["Normal AMAT", fmt(s.dataset.normal.amat) + " cyc"],
         ["Peak AMAT", fmt(s.dataset.peak.amat) + " cyc"],
         ["Peak TLB hit", pct(s.dataset.peak.tlb_hit)],
@@ -135,7 +152,10 @@
         ["Cycles saved by DMA", fmtInt(s.io.saved)],
         ["Fee mean |err| (f32)", s.fees.mean_abs_error.toExponential(2) + " ₹"],
       ]);
-    } catch (e) { $("#sj-dash", root).innerHTML = err(e.message); }
+    } catch (e) {
+      const d = $("#sj-dash", root);
+      if (d && d.isConnected && active("dashboard")) d.innerHTML = err(e.message);
+    }
   };
 
   /* ================= STATION 2 — CACHE SIMULATOR =================== */
@@ -215,7 +235,8 @@
   REG.hierarchy = async root => {
     root.innerHTML = `<div class="sj-card">${loading()}</div>`;
     try {
-      const m = await api("/hierarchy");
+      const m = await cached("hierarchy", () => api("/hierarchy"));
+      if (!active("hierarchy")) return;
       const l1 = m.l1, l2 = m.l2;
       root.innerHTML = `
         ${grid([
@@ -251,7 +272,7 @@
           datasets: [{ label: "hit ratio", data: [l1.hit_ratio, l2.hit_ratio],
             backgroundColor: ["#4f8cff", "#0e9f8a"] }] },
         options: { scales: { y: { min: 0, max: 1 } } } });
-    } catch (e) { root.innerHTML = err(e.message); }
+    } catch (e) { if (active("hierarchy")) root.innerHTML = err(e.message); }
   };
 
   /* ================= STATION 4 — VIRTUAL MEMORY ==================== */
@@ -389,23 +410,54 @@
       { key: "cpu_other_work_cycles", label: "CPU work during DMA", type: "number", value: 0, min: 0, max: 10000000 },
     ];
     root.appendChild(form(fields, async body => {
+      // client-side validation mirroring backend bounds — clear messages, no request
+      const bad = [];
+      if (!(body.transfer_bytes >= 1024 && body.transfer_bytes <= 67108864))
+        bad.push("transfer size must be 1 KB – 64 MB");
+      if (!(body.io_block_size >= 16 && body.io_block_size <= 65536))
+        bad.push("I/O block size must be 16 B – 64 KB");
+      if (!(body.cpu_other_work_cycles >= 0 && body.cpu_other_work_cycles <= 10000000))
+        bad.push("CPU work must be 0 – 10,000,000 cycles");
+      if (bad.length) throw new Error("Invalid parameters: " + bad.join("; "));
+
       const m = await post("/io", body);
       LAST.io = m;
+      const MODES = [
+        ["programmed_io", "Programmed I/O"],
+        ["interrupt_io", "Interrupt-driven I/O"],
+        ["dma_burst", "DMA burst"],
+        ["dma_cycle_stealing", "DMA cycle stealing"],
+      ];
+      const pio = m.programmed_io.cpu_cycles;
+      // per-mode comparison rows — every number from the API response
+      const rows = MODES.map(([k, label]) => {
+        const d = m[k];
+        const saved = pio - d.cpu_cycles;
+        return [label, fmtInt(d.cpu_cycles), fmtInt(d.elapsed_cycles),
+          fmtInt(d.bus_cycles), fmtInt(d.blocks),
+          saved > 0 ? `−${fmtInt(saved)}` : (saved < 0 ? `+${fmtInt(-saved)}` : "—"),
+          esc(d.notes || "")];
+      });
       return `
         ${grid([
           ["CPU cycles saved by DMA", fmtInt(m.cpu_cycles_saved_by_dma.cpu_cycles)],
           ["CPU cycles saved by IRQ", fmtInt(m.cpu_cycles_saved_by_irq.cpu_cycles)],
           ["Transfer", fmtInt(m.transfer_bytes) + " B"],
           ["DMA mode", m.dma_mode]])}
-        <div class="sj-card"><h4>Data-path comparison — illustrative flow</h4>
+        <div class="sj-card"><h4>I/O mode comparison — live timing model</h4>
+          ${tbl(["Approach", "CPU cycles", "Elapsed cycles", "Bus cycles",
+                 "Blocks", "CPU saved vs PIO", "Notes"], rows)}
+          <p class="sj-muted">“CPU saved vs PIO” = programmed-I/O CPU cycles minus
+          this mode's CPU cycles (negative = costs more CPU). DMA here is a
+          <b>timing model</b>, not physical DMA hardware.</p>
+        </div>
+        <div class="sj-card"><h4>Data-path flow — illustrative</h4>
           ${flow([
             { title: "Programmed I/O", sub: fmtInt(m.programmed_io.cpu_cycles) + " CPU cyc — CPU moves every byte" },
             { title: "Interrupt I/O", sub: fmtInt(m.interrupt_io.cpu_cycles) + " CPU cyc — handler per block" },
             { title: "DMA burst", sub: fmtInt(m.dma_burst.cpu_cycles) + " CPU cyc — bus granted in bursts", hot: true },
             { title: "DMA cycle-steal", sub: fmtInt(m.dma_cycle_stealing.cpu_cycles) + " CPU cyc — steals bus cycles" },
           ])}
-          <p class="sj-muted">Cycle counts are the live timing-model output; DMA here
-          is a <b>timing model</b>, not physical DMA hardware.</p>
         </div>
         <div class="sj-grid2">
           <div class="sj-card"><h4>CPU cycles per approach</h4><div class="sj-chart"><canvas id="sj_ch_io"></canvas></div></div>
@@ -482,7 +534,9 @@
   REG.experiments = async root => {
     root.innerHTML = `<div class="sj-card">${loading()}</div>`;
     try {
-      const [sum, ds] = await Promise.all([api("/results/summary"), api("/dataset")]);
+      const [sum, ds] = await Promise.all([
+        cached("summary", () => api("/results/summary")), api("/dataset")]);
+      if (!active("experiments")) return;
       const d = sum.dataset;
       root.innerHTML = `
         <div class="sj-card"><h4>Normal vs peak — dataset-driven experiment</h4>
@@ -518,14 +572,15 @@
           ${tbl(["File", "Events"], Object.entries(ds.workloads || {})
             .map(([k, v]) => [`<span class="sj-mono">${esc(k)}</span>`, fmtInt(v.events)]))}
         </div>`;
-    } catch (e) { root.innerHTML = err(e.message); }
+    } catch (e) { if (active("experiments")) root.innerHTML = err(e.message); }
   };
 
   /* ================= STATION 9 — HARDWARE DEMOS ===================== */
   REG.hardware = async root => {
     root.innerHTML = `<div class="sj-card">${loading()}</div>`;
     try {
-      const meta = await api("/meta");
+      const meta = await cached("meta", () => api("/meta"));
+      if (!active("hardware")) return;
       root.innerHTML = `
         <div class="sj-card"><h4>CircuitVerse projects (published, Public)</h4>
           <div class="sj-links">${meta.circuitverse.map(c =>
@@ -552,7 +607,7 @@
             ["Full verification matrix", '<span class="sj-mono">docs/FINAL_VERIFICATION_REPORT.md</span>', '<span class="sj-badge ok">VERIFIED</span>'],
           ])}
         </div>`;
-    } catch (e) { root.innerHTML = err(e.message); }
+    } catch (e) { if (active("hardware")) root.innerHTML = err(e.message); }
   };
 
   /* ---------- public ---------- */

@@ -332,4 +332,10 @@
 .sj-finale h3 {
   font-family: "Sora", sans-serif; font-size: 20px; margin: 18px 0 8px; color: var(--ink);
 }
-.sj-finale .sj-grid { margin-top: 10px; }
+.sj-finale .sj-grid {
+  grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px;
+}
+@media (max-width: 560px) {
+  .sj-finale .sj-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sj-finale .sj-big { font-size: 16px; }
+}
